@@ -1,0 +1,28 @@
+# MetroChan 配置源
+# 修改本文件后运行 `python3 scripts/sync_config.py`，配置会被烘焙进 index.html；
+# 页面运行时仍是一个静态文件，不需要 YAML 解析器或后端。
+defaults:
+  workday_fare: 6          # 上班单程票价（整数 3–15）
+  weekend_fare: 6          # 非工作日单程票价（整数 3–15）
+  weekend_trips: 0         # 非工作日出行次数（整数 0–8）
+  start_date: "2026-12-01" # 激活起始日（ISO YYYY-MM-DD）
+  makeup_weekends: false   # 是否调休（官方补班周末算上班）
+  saturday_work: false     # 周六是否上班
+
+# 站到站预置路线。省略 label 时自动显示为「from → to」。
+route_presets:
+  - from: 人民广场
+    to: 徐家汇
+  - from: 上海南站
+    to: 虹桥火车站
+  - from: 人民广场
+    to: 迪士尼
+  - from: 徐家汇
+    to: 陆家嘴
+  - from: 莘庄
+    to: 富锦路
+  - from: 花桥
+    to: 滴水湖
+  - from: 滴水湖
+    to: 西岑
+    label: 滴水湖 → 西岑（全网最远）

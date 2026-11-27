@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MetroChan · 魔都地铁酱 — 上海地铁票价对比工具</title>
-<meta name="description" content="上海地铁票价听证方案对比工具：现状（2005 版）vs 方案一 vs 方案二，支持任意乘距、站到站查询，并与北京、广州、深圳、杭州、南京、成都、武汉七城票价横向对比。">
-<meta name="keywords" content="上海地铁,地铁票价,票价听证,轨道交通票价,地铁涨价,票价计算器,MetroChan">
+<meta name="description" content="上海地铁票价对比工具：现状（2005 版）vs 2026 新方案，支持任意乘距、站到站查询，并与北京、广州、深圳、杭州、南京、成都、武汉七城票价横向对比。">
+<meta name="keywords" content="上海地铁,地铁票价,轨道交通票价,地铁涨价,票价计算器,MetroChan">
 <meta name="author" content="MiaoTony">
 <meta name="theme-color" content="#c8102e">
 <link rel="canonical" href="https://metrochan.miaotony.xyz/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MetroChan · 魔都地铁酱">
 <meta property="og:title" content="MetroChan · 魔都地铁酱 — 上海地铁票价对比工具">
-<meta property="og:description" content="现状 vs 听证方案一/二，任意乘距与站到站票价对比，并横向对比北上广深杭宁蓉汉七城地铁票价。">
+<meta property="og:description" content="现状 vs 新方案，任意乘距与站到站票价对比，并横向对比北上广深杭宁蓉汉七城地铁票价。">
 <meta property="og:url" content="https://metrochan.miaotony.xyz/">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://metrochan.miaotony.xyz/og.png">
@@ -20,7 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MetroChan · 魔都地铁酱 — 上海地铁票价对比工具">
-<meta name="twitter:description" content="现状 vs 听证方案一/二，任意乘距与站到站票价对比，并横向对比北上广深杭宁蓉汉七城地铁票价。">
+<meta name="twitter:description" content="现状 vs 新方案，任意乘距与站到站票价对比，并横向对比北上广深杭宁蓉汉七城地铁票价。">
 <meta name="twitter:image" content="https://metrochan.miaotony.xyz/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="favicon.svg">
@@ -96,14 +96,11 @@
   .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
   .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 18px 16px;position:relative}
   .card.cur{border-top:3px solid var(--gray-line)}
-  .card.p1{border-top:3px solid var(--red)}
-  .card.p2{border-top:3px solid var(--blue)}
+  .card.final{border-top:3px solid var(--red)}
   .card .name{font-size:13px;color:var(--muted);font-weight:600}
   .card .price{font-size:40px;font-weight:800;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
   .card .price .u{font-size:18px;font-weight:600;color:var(--muted);margin-left:2px}
   .card.cur .price{color:var(--gray)}
-  .card.p1 .price{color:var(--red)}
-  .card.p2 .price{color:var(--blue)}
   .card .delta{margin-top:8px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
   .card .delta.up{color:var(--red)} .card .delta.eq{color:var(--muted)}
   .card .note{font-size:12px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
@@ -118,7 +115,7 @@
   #cityLegend span.off{opacity:.32}
   #cityLegend span.off .sw{background:#bbb !important}
   .legend .sw{width:14px;height:3px;border-radius:2px;display:inline-block}
-  .sw.cur{background:var(--gray)} .sw.p1{background:var(--red)} .sw.p2{background:var(--blue)}
+  .sw.cur{background:var(--gray)} .sw.final{background:var(--red)}
   svg{width:100%;height:auto;display:block}
   .grid line{stroke:var(--line);stroke-width:1}
   .axis text{font-size:11px;fill:var(--muted)}
@@ -231,9 +228,8 @@
 
   <header>
     <h1>MetroChan<span class="h1-cn">魔都地铁酱</span></h1>
-    <div class="sub">上海地铁票价对比 · 现状（2005 版）vs 听证方案一 vs 听证方案二</div>
+    <div class="sub">上海地铁票价对比 · 现状（2005 版）vs 新方案（2026-12-01 起执行）</div>
     <div class="src">
-      票价数据：<a href="https://fgw.sh.gov.cn/cmsres/24/2480505af8bb4b50bfa75092e12fe6af/535b6d58b1fd807bb0b9a2b92ecd078e.wps" target="_blank" rel="noopener">《优化上海市轨道交通票价机制听证方案》</a>（上海市发改委，2026-08-19）。
       站间距数据：中文维基百科各线路词条（官方设计/环评资料，米级）。
       不含磁浮线、金山铁路、市域机场线。
     </div>
@@ -274,10 +270,9 @@
       <div class="chartbox">
         <div class="legend">
           <span><i class="sw cur"></i>现状（2005 版）</span>
-          <span><i class="sw p1"></i>方案一</span>
-          <span><i class="sw p2"></i>方案二</span>
+          <span><i class="sw final"></i>新方案（2026-12）</span>
         </div>
-        <svg id="chart" viewBox="0 0 920 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="上海地铁三方案全乘距票价阶梯图" aria-live="polite"></svg>
+        <svg id="chart" viewBox="0 0 920 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="上海地铁老方案与新方案全乘距票价阶梯图" aria-live="polite"></svg>
       </div>
     </section>
 
@@ -380,7 +375,7 @@
         <div class="legend" id="cityLegend"></div>
         <svg id="cityChart" viewBox="0 0 920 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="各城市票价阶梯对比图" aria-live="polite" style="cursor:crosshair"></svg>
       </div>
-      <div class="hint">广州、深圳、杭州现行计价公式完全一致，合并为一条线；成都与武汉一致，合并为一条线。上海方案一/二为听证方案，其余城市均为现行票价。</div>
+      <div class="hint">广州、深圳、杭州现行计价公式完全一致，合并为一条线；成都与武汉一致，合并为一条线。上海单列现行与 2026 新方案，其余城市均为现行票价。</div>
     </section>
 
     <section>
@@ -411,9 +406,7 @@
   <div class="foot">
     <p class="formula"><b>票价公式（基准价）</b></p>
     <p class="formula">现状（2005 版）：0-6km 3 元，之后每 10km +1 元。</p>
-    <p class="formula">方案一：0-4km 3 元，之后按 4/4/4/7/7/7/10/10/10km 每档 +1 元，67km 以上每 15km +1 元。</p>
-    <p class="formula">方案二：0-6km 4 元，之后按 6/8/8/10/10/12/12km 每档 +1 元，72km 以上每 14km +1 元。</p>
-    <p>平均影响：方案一 +23.3%（4.23→5.22 元），方案二 +22.9%（4.23→5.20 元）。</p>
+    <p class="formula">新方案（2026-12-01 起执行）：0-4km 3 元，之后按 4/4/4/7/7/10/10km 每档 +1 元，50km 以上每 15km +1 元。</p>
     <p>站到站里程按线网<b>最短路径里程</b>计价（换乘不计里程），站间距来自维基百科各线路词条，为官方设计/环评数据的米级精度。</p>
     <p class="disclaimer">⚠️ 本页面为个人自行整理的对比工具，<b>非官方页面</b>，数据仅供参考。上海地铁实际计价机制可以说是「<span class="spoiler" tabindex="0">沪国机密</span>」，本页估算结果可能与实际存在差异，一切以官方实际计价为准。</p>
     <p class="copyright">© 2026 <a href="https://miaotony.xyz" target="_blank" rel="noopener">MiaoTony</a> · <a href="https://github.com/miaotony/MetroChan" target="_blank" rel="noopener">MetroChan (GitHub)</a> · All rights reserved.</p>
@@ -443,22 +436,15 @@ const LINE_ORDER = ['1号线','2号线','3号线','4号线','5号线','6号线',
 
 /* ============ 票价函数 ============ */
 function fareCurrent(d){ if(d<=6) return 3; return 3 + Math.ceil((d-6)/10); }
-function farePlan1(d){
-  var steps=[4,4,4,7,7,7,10,10,10], price=3, km=4;
-  for(var i=0;i<steps.length;i++){ if(d<=km) return price; km+=steps[i]; price+=1; }
-  if(d<=67) return price;
-  return price + Math.ceil((d-67)/15);
-}
-function farePlan2(d){
-  var steps=[6,8,8,10,10,12,12], price=4, km=6;
-  for(var i=0;i<steps.length;i++){ if(d<=km) return price; km+=steps[i]; price+=1; }
-  if(d<=72) return price;
-  return price + Math.ceil((d-72)/14);
+function fareFinal(d){
+  if(d<=4) return 3;
+  var tiers=[[8,4],[12,5],[16,6],[23,7],[30,8],[40,9],[50,10]];
+  for(var i=0;i<tiers.length;i++){ if(d<=tiers[i][0]) return tiers[i][1]; }
+  return 10 + Math.ceil((d-50)/15);
 }
 const FARES = [
-  {key:'cur', name:'现状（2005 版）', fn:fareCurrent, color:'#7d7d7d'},
-  {key:'p1',  name:'方案一',      fn:farePlan1,  color:'#c8102e'},
-  {key:'p2',  name:'方案二',      fn:farePlan2,  color:'#1668a3'}
+  {key:'cur',   name:'现状（2005 版）', fn:fareCurrent, color:'#7d7d7d'},
+  {key:'final', name:'新方案（2026-12）', fn:fareFinal, color:'#c8102e'}
 ];
 
 /* ============ Tab 切换 ============ */
@@ -575,7 +561,7 @@ function renderCostTable(container, km, rides, useDisc){
     var cover = rides<=t.n;
     rows.push({label:'计次票 '+t.n+' 次', detail:t.c+' 元/30天', cost: cover?t.c:null});
   });
-  // 最低：只在新方案（方案一/方案二）和计次票之间比，排除现状
+  // 最低：只在新方案和计次票之间比，排除现状
   var bestIdx = -1;
   for(var i=1;i<rows.length;i++){
     if(rows[i].cost===null) continue;
@@ -621,7 +607,7 @@ function renderCostTable(container, km, rides, useDisc){
     var html = '';
     FARES.forEach(function(f){
       var p = f.fn(d);
-      var cls = f.key==='cur'?'cur':(f.key==='p1'?'p1':'p2');
+      var cls = f.key==='cur'?'cur':'final';
       var deltaTxt, deltaCls, note;
       if(f.key==='cur'){
         deltaTxt = '基准'; deltaCls = 'eq'; note = '0-6km 起步 3 元，每 10km +1';
@@ -629,7 +615,7 @@ function renderCostTable(container, km, rides, useDisc){
         var diff = p - cur;
         deltaTxt = diff===0 ? '与现状相同' : ('比现状 ' + (diff>0?'+':'') + diff + ' 元');
         deltaCls = diff===0 ? 'eq' : 'up';
-        note = f.key==='p1' ? '起步 3 元不变，缩短起乘/中短距间距' : '起步 4 元，均摊涨幅';
+        note = '起乘 3 元 / 4 公里，中短距每 4–7 公里 +1 元';
       }
       html += '<div class="card '+cls+'">'
             + '<div class="name">'+f.name+'</div>'
@@ -668,9 +654,9 @@ function renderCostTable(container, km, rides, useDisc){
       out += '<path d="'+d+'" fill="none" stroke="'+f.color+'" stroke-width="2.2" stroke-linejoin="round"/>';
     });
     var km = getKm();
-    var desc1 = '横轴为乘距 0 至 135 公里，纵轴为票价 0 至 16 元。三条阶梯曲线分别为：'
+    var desc1 = '横轴为乘距 0 至 135 公里，纵轴为票价 0 至 16 元。共 ' + FARES.length + ' 条阶梯曲线分别为：'
       + FARES.map(function(f){ return f.name + ' 在 ' + km + ' 公里时 ' + f.fn(km) + ' 元'; }).join('；') + '。';
-    out = '<title>上海地铁三方案全乘距票价阶梯图</title><desc>' + desc1 + '</desc>' + out;
+    out = '<title>上海地铁老方案与新方案全乘距票价阶梯图</title><desc>' + desc1 + '</desc>' + out;
     out += '<line class="crosshair" x1="'+sx(km)+'" y1="'+sy(yMin)+'" x2="'+sx(km)+'" y2="'+sy(yMax)+'"/>';
     out += '<text class="axis" x="'+sx(km)+'" y="'+(T-8)+'" text-anchor="middle" font-weight="700">'+km+' km</text>';
     FARES.forEach(function(f){
@@ -736,8 +722,7 @@ function fareCDWH(d){ if(d<=4) return 2; if(d<=12) return 2+Math.ceil((d-4)/4); 
 
 const CITY_FARES = [
   {key:'sh',   name:'上海·现状',   short:'沪现状', fn:fareCurrent, color:'#7d7d7d'},
-  {key:'shp1', name:'上海·方案一', short:'沪方案一', fn:farePlan1,   color:'#c8102e'},
-  {key:'shp2', name:'上海·方案二', short:'沪方案二', fn:farePlan2,   color:'#1668a3'},
+  {key:'shf',  name:'上海·新方案', short:'沪新价', fn:fareFinal,   color:'#c8102e'},
   {key:'bj',   name:'北京',        short:'北京',   fn:fareBJ,      color:'#e6a23c'},
   {key:'gsh',  name:'广州 / 深圳 / 杭州', short:'穗深杭', fn:fareGSH, color:'#2e7d32'},
   {key:'nj',   name:'南京',        short:'南京',   fn:fareNJ,      color:'#7b1fa2'},
@@ -747,7 +732,11 @@ const CITY_FARES = [
 const CITY_CARDS = [
   {name:'上海（现状 2005 版）', color:'#7d7d7d',
    rule:'计程票制：起步 3 元可乘 6 公里；6 公里以上部分，每 10 公里加 1 元。',
-   meta:'优惠：交通卡每自然月累计满 70 元后 9 折；轨交与地面公交 2 小时内换乘优惠 1 元。听证方案一/二见页面底部。',
+   meta:'优惠：交通卡每自然月累计满 70 元后 9 折；轨交与地面公交 2 小时内换乘优惠 1 元。',
+   src:'https://www.shanghai.gov.cn/nw4411/20260820/65c1be2474c345339c39a9ad9c724fdf.html', srcName:'上海市人民政府'},
+  {name:'上海（2026 新方案）', color:'#c8102e',
+   rule:'计程票制：起步 3 元可乘 4 公里；4–16 公里每 4 公里加 1 元，16–30 公里每 7 公里加 1 元，30–50 公里每 10 公里加 1 元，50 公里以上每 15 公里加 1 元。',
+   meta:'优惠：交通卡每自然月累计满 90 元后 9 折；计次票 35/45/60/90 次；一日票 24 元、三日票 60 元。2026-12-01 起执行。',
    src:'https://www.shanghai.gov.cn/nw4411/20260820/65c1be2474c345339c39a9ad9c724fdf.html', srcName:'上海市人民政府'},
   {name:'北京', color:'#e6a23c',
    rule:'计程限时票制（首都机场线、大兴机场线除外）：起步 6 公里（含）内 3 元；6–12 公里（含）4 元；12–22 公里（含）5 元；22–32 公里（含）6 元；32 公里以上每增加 20 公里加 1 元，票价不封顶。',
@@ -1186,12 +1175,12 @@ const CITY_CARDS = [
     });
     html += '</div>';
 
-    // 三方案票价卡
+    // 老方案 / 新方案票价卡
     var curFare = fareCurrent(km);
     html += '<div class="cards" style="margin-top:18px">';
     FARES.forEach(function(f){
       var p = f.fn(km);
-      var cls = f.key==='cur'?'cur':(f.key==='p1'?'p1':'p2');
+      var cls = f.key==='cur'?'cur':'final';
       var deltaTxt, deltaCls;
       if(f.key==='cur'){ deltaTxt='基准'; deltaCls='eq'; }
       else {

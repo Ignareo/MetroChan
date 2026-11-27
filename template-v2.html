@@ -357,17 +357,15 @@ footer a{color:var(--red);text-decoration:none}
 <!-- ============ 5. 归档 ============ -->
 <section class="panel" id="panel-archive">
   <h2>历史方案归档<span class="tag">2005 → 2026</span></h2>
-  <p class="lead">从 2005 年现行票价到两套听证方案，再到最终落地机制。旧方案的站到站票价仍按规则估算。</p>
+  <p class="lead">从 2005 年现行票价到最终落地机制。旧方案的站到站票价仍按规则估算。</p>
 
   <section>
-    <h2>四套计价规则</h2>
+    <h2>两套计价规则</h2>
     <div class="card">
       <table>
         <thead><tr><th>方案</th><th>起步</th><th>加价间距</th><th>远距离</th><th>状态</th></tr></thead>
         <tbody>
           <tr><td>2005 现行</td><td>0–6 km 3 元</td><td>每 10 km +1 元</td><td>同左</td><td><span class="pill gray">2026-11-30 截止</span></td></tr>
-          <tr><td>听证方案一</td><td>0–4 km 3 元</td><td>4/4/4/7/7/7/10/10/10 km</td><td>67 km 外每 15 km +1</td><td><span class="pill gray">未采用</span></td></tr>
-          <tr><td>听证方案二</td><td>0–6 km 4 元</td><td>6/8/8/10/10/12/12 km</td><td>72 km 外每 14 km +1</td><td><span class="pill gray">未采用</span></td></tr>
           <tr class="hl"><td>最终方案</td><td>0–4 km 3 元</td><td>4/4/4/7/7/10/10 km</td><td>50 km 外每 15 km +1</td><td><span class="pill green">2026-12-01 执行</span></td></tr>
         </tbody>
       </table>
@@ -378,9 +376,9 @@ footer a{color:var(--red);text-decoration:none}
     <h2>意见采纳记录</h2>
     <div class="card">
       <table>
-        <thead><tr><th>听证意见</th><th>处理</th></tr></thead>
+        <thead><tr><th>意见</th><th>处理</th></tr></thead>
         <tbody>
-          <tr><td>加价间距过密，中远距离负担重</td><td>拉大间距，以方案一为基础调整为 4/4/4/7/7/10/10</td></tr>
+          <tr><td>加价间距过密，中远距离负担重</td><td>拉大间距，调整为 4/4/4/7/7/10/10</td></tr>
           <tr><td>计次票档位不够灵活</td><td>新增 35 次 190 元档</td></tr>
           <tr><td>满额优惠门槛偏高</td><td>从 100 元下调至 90 元</td></tr>
           <tr><td>动态调整机制缺乏评估</td><td>明确定期成本监审与参数权重评估周期</td></tr>
@@ -430,8 +428,6 @@ const fmt = (n, d = 0) => Number(n).toFixed(d).replace(/\.0+$/, "");
 const RULES = {
   old:   { start: 3, base: 6,  steps: [10,10,10,10,10,10,10,10,10,10,10,10,10,10], farFrom: 999, farStep: 0 },
   final: { start: 3, base: 4,  steps: [4,4,4,7,7,10,10], farFrom: 50, farStep: 15 },
-  plan1: { start: 3, base: 4,  steps: [4,4,4,7,7,7,10,10,10], farFrom: 67, farStep: 15 },
-  plan2: { start: 4, base: 6,  steps: [6,8,8,10,10,12,12], farFrom: 72, farStep: 14 },
 };
 
 function fare(km, key) {
@@ -500,8 +496,6 @@ async function loadData() {
 /* ---------- 票价速览 ---------- */
 const TIER_SERIES = [
   { key: "old",   name: "现状 2005", color: "#7d7d7d", dash: "" },
-  { key: "plan1", name: "听证方案一", color: "#1668a3", dash: "5 4" },
-  { key: "plan2", name: "听证方案二", color: "#8a6d3b", dash: "2 3" },
   { key: "final", name: "最终方案", color: "#c8102e", dash: "" },
 ];
 
@@ -538,7 +532,7 @@ function buildTierChart(kmAt) {
   }).join("");
 
   $("#tierChart").innerHTML =
-    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="四套方案票价阶梯对比">
+    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="两套方案票价阶梯对比">
       <g class="grid">${g}</g>
       <g class="axis"></g>
       ${lines}${ticks}
@@ -560,7 +554,6 @@ function buildTierChart(kmAt) {
 
 function buildTierTable() {
   const tb = $("#tierTable tbody");
-  tb.innerHTML = TIER_SERIES[3] ? "" : "";
   const pts = [[4,3],[8,4],[12,5],[16,6],[23,7],[30,8],[40,9],[50,10],[65,11],[80,12],[95,13],[110,14],[125,15]];
   tb.innerHTML = pts.map(([km, p]) => {
     const oldP = fare(km, "old");
