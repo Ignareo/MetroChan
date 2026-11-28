@@ -4,7 +4,9 @@
 
 ![MetroChan 魔都地铁酱 — 上海地铁 2026.12 新票价：老方案 vs 新方案，站到站票价、通勤成本与八城横向对比](og.png)
 
-🚇 **在线访问：<https://metrochan.miaotony.xyz/>**
+🚇 **计算器在线访问：<https://ignareo.github.io/MetroChan/>**
+
+🚇 **原版在线访问：<https://metrochan.miaotony.xyz/>**
 
 单文件静态页面（`index.html`），无构建依赖，下载后双击打开也能用。默认参数与预置路线集中在 `config.yaml`，改动后先运行同步脚本写回 `index.html`，部署时仍然只需要这一个 HTML 文件（页面运行时不解析 YAML）。
 
