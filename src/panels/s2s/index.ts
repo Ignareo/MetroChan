@@ -61,6 +61,8 @@ export function initStations(): Stations {
   const startDateBtn = byId<HTMLButtonElement>('startDateBtnS2s');
   const startDatePop = byId('startDatePopS2s');
   const startDateInput = byId<HTMLInputElement>('startDateS2s');
+  const infoBtn = byId<HTMLButtonElement>('startDateInfoS2s');
+  const infoTip = byId('startDateTipS2s');
   const saturdayMode = byId<HTMLInputElement>('saturdayModeS2s');
   const makeupMode = byId<HTMLInputElement>('makeupModeS2s');
   const tripsInput = byId<HTMLInputElement>('weekendTripsS2s');
@@ -95,6 +97,44 @@ export function initStations(): Stations {
     onSelect: iso => applyStart(iso),
     onReject: () => showToast(toast, OUT_OF_RANGE),
   });
+
+  function showInfo(): void {
+    infoTip.hidden = false;
+    infoBtn.setAttribute('aria-expanded', 'true');
+  }
+  function hideInfo(): void {
+    infoTip.hidden = true;
+    infoBtn.setAttribute('aria-expanded', 'false');
+  }
+  let pointerPress = false;
+  let pressedHidden = true;
+  infoBtn.addEventListener('pointerdown', () => {
+    pointerPress = true;
+    pressedHidden = infoTip.hidden;
+  });
+  infoBtn.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') showInfo();
+  });
+  infoBtn.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse') hideInfo();
+  });
+  infoBtn.addEventListener('focus', () => { if (!pointerPress) showInfo(); });
+  infoBtn.addEventListener('blur', () => { pointerPress = false; hideInfo(); });
+  infoBtn.addEventListener('click', () => {
+    if (pressedHidden) showInfo(); else hideInfo();
+    pointerPress = false;
+  });
+  infoBtn.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') pressedHidden = false;
+    if (event.key === 'Escape') {
+      hideInfo();
+      infoBtn.blur();
+    }
+  });
+  document.addEventListener('pointerdown', event => {
+    const node = event.target as Node;
+    if (!infoTip.hidden && !infoBtn.contains(node) && !infoTip.contains(node)) hideInfo();
+  }, true);
 
   function normalizeFare(value: number): number {
     const integer = Math.trunc(value);
