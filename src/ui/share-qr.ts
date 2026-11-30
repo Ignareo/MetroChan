@@ -15,7 +15,7 @@ export function createQrDialog(buildUrl: () => string, copyLink: () => Promise<b
   box.innerHTML = `<div class="qr-card" role="dialog" aria-label="二维码分享">
     <h3>扫码或点按打开在线版</h3>
     <div class="qr-sub"></div>
-    <label class="qr-opt"><input type="checkbox" id="qrWithParams" checked> 带上起点、终点和每月乘坐次数</label>
+    <label class="qr-opt"><input type="checkbox" id="qrWithParams" checked> 带上起点、终点和起始日等窗口设置</label>
     <a class="qr-open" target="_blank" rel="noopener noreferrer" aria-label="打开当前视图的在线链接（新窗口）"><span class="qr-img"></span><span class="qr-url"></span></a>
     <div class="qr-acts"><button type="button" class="qr-copy">复制链接</button><button type="button" class="qr-close">关闭</button></div>
   </div>`;

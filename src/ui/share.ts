@@ -1,10 +1,23 @@
+import { checkWindow, isIsoDate } from '../core/commute-window.ts';
 import { byId } from './dom';
 import { currentTab, distanceInput, restoreOnLoad, showTab } from './navigation';
 import { createQrDialog } from './share-qr';
+import { showToast } from './toast';
+
+interface WindowState {
+  s: string;
+  k: number;
+  pw: number;
+  pn: number;
+  mk: boolean;
+  sat: boolean;
+}
 
 interface Stations {
   get(): { from: string; to: string };
   set(from: string, to: string): void;
+  getWindow(): WindowState;
+  applyWindow(state: Partial<WindowState>): void;
 }
 
 async function copyText(text: string): Promise<boolean> {
@@ -33,7 +46,6 @@ export function initShare(stations: Stations): void {
   const button = byId('shareBtn');
   const label = byId('shareBtnText');
   const includeTrip = byId<HTMLInputElement>('shareWithParams');
-  const rides = byId<HTMLInputElement>('ridesS2s');
 
   function buildUrl(): string {
     const portable = document.querySelector('meta[name="metrochan-offline"]') !== null || !['https:', 'http:'].includes(location.protocol);
@@ -49,7 +61,14 @@ export function initShare(stations: Stations): void {
         const { from, to } = stations.get();
         if (from) url.searchParams.set('from', from);
         if (to) url.searchParams.set('to', to);
-        if (rides.value) url.searchParams.set('rides', rides.value);
+        const win = stations.getWindow();
+        url.searchParams.set('s', win.s);
+        url.searchParams.set('k', String(win.k));
+        url.searchParams.set('pw', String(win.pw));
+        url.searchParams.set('pn', String(win.pn));
+        url.searchParams.set('mk', win.mk ? '1' : '0');
+        url.searchParams.set('sat', win.sat ? '1' : '0');
+        url.searchParams.set('v', '2');
       }
     } else {
       const km = distanceInput(tab).value;
@@ -79,15 +98,57 @@ export function initShare(stations: Stations): void {
   byId('mQrBtn').addEventListener('click', showQr);
 
   restoreOnLoad(query => {
+    const messages: string[] = [];
+    const version = query.get('v');
+    const supported = version === '2';
+    if (!supported) messages.push('分享参数版本不受支持，已忽略窗口设置');
+
+    const patch: Partial<WindowState> = {};
+    if (supported) {
+      const start = query.get('s');
+      if (start !== null) {
+        if (isIsoDate(start) && checkWindow(start)) patch.s = start;
+        else messages.push(`起始日 ${start} 非法或越界，已忽略`);
+      }
+      for (const key of ['pw', 'pn'] as const) {
+        const raw = query.get(key);
+        if (raw === null) continue;
+        const fare = /^-?\d+$/.test(raw) ? Number(raw) : Number.NaN;
+        if (Number.isInteger(fare) && fare >= 3 && fare <= 15) patch[key] = fare;
+        else messages.push(`${key}=${raw} 超出 3–15，已回落默认 6`);
+      }
+      for (const key of ['mk', 'sat'] as const) {
+        const raw = query.get(key);
+        if (raw === null) continue;
+        if (raw === '0' || raw === '1') patch[key] = raw === '1';
+        else messages.push(`${key}=${raw} 非法，已回落 0`);
+      }
+    }
+
+    // 先应用起始日/票价/开关，rebuild 后才拿得到正确的 |N| 给次数做 clamp。
+    stations.applyWindow(patch);
+    if (supported) {
+      const raw = query.get('k');
+      if (raw !== null) {
+        if (!/^\d+$/.test(raw)) messages.push(`非工作日出行次数 ${raw} 非法，已回落 0`);
+        else {
+          const count = Number.parseInt(raw, 10);
+          const cap = Number.parseInt(byId<HTMLInputElement>('weekendTripsS2s').max, 10) || 0;
+          if (count > cap) messages.push(`非工作日出行次数已按窗口上限 ${cap} 收敛`);
+          stations.applyWindow({ k: count });
+        }
+      }
+    }
+
+    const rides = query.get('rides');
+    if (rides !== null) messages.push(`旧参数 rides=${rides} 已不再支持，已忽略`);
+
     const from = query.get('from');
     const to = query.get('to');
-    if (!from || !to) return;
-    const count = query.get('rides');
-    if (count) {
-      rides.value = String(Math.max(1, Math.min(120, Number.parseInt(count, 10) || 44)));
-      byId<HTMLInputElement>('ridesS2sRange').value = rides.value;
+    if (from && to) {
+      stations.set(from, to);
+      showTab('s2s');
     }
-    stations.set(from, to);
-    showTab('s2s');
+    if (messages.length > 0) showToast(byId('calToastS2s'), `分享参数：${messages.join('；')}`);
   });
 }
