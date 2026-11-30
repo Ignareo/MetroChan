@@ -98,6 +98,10 @@ export function initShare(stations: Stations): void {
   byId('mQrBtn').addEventListener('click', showQr);
 
   restoreOnLoad(query => {
+    // 默认 URL 没有任何分享参数：不解析、不 rebuild，也不弹「版本不受支持」toast。
+    const shareKeys = ['s', 'k', 'pw', 'pn', 'mk', 'sat', 'rides', 'from', 'to', 'v'];
+    if (!shareKeys.some(key => query.has(key))) return;
+
     const messages: string[] = [];
     const version = query.get('v');
     const supported = version === '2';

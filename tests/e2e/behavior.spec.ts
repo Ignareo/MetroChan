@@ -205,6 +205,7 @@ test('默认窗口表：30 格色带、22/8/0 分桶、45 次卡最低', async (
   await expect(page.locator('#windowDaysS2s')).toHaveText('上班 22 天 · 周末 8 天 · 放假 0 天');
   await expect(page.locator('#windowTripsS2s')).toContainText('44 程');
   await expect(page.locator('#calBandS2s i')).toHaveCount(30);
+  await expect(page.locator('#calToastS2s')).toBeHidden();
   const best = page.locator('#costTableS2s tr.best');
   await expect(best).toContainText('计次票 45 次');
   await expect(best.locator('td.cst')).toHaveText('¥ 210.0');
