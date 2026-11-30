@@ -50,7 +50,8 @@ export function updateTrip(stations: Stations) {
     summary() {
       const { from, to } = stations.get();
       switch (currentTab()) {
-        case 's2s': {
+        case 's2s':
+        case 'cost': {
           const window = stations.getWindow();
           return [from + ' → ' + to, `非工作日出行 ${window.k} 次`];
         }

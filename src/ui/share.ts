@@ -56,7 +56,7 @@ export function initShare(stations: Stations): void {
     const tab = currentTab();
     url.search = '';
     url.hash = tab;
-    if (tab === 's2s') {
+    if (tab === 's2s' || tab === 'cost') {
       if (includeTrip.checked) {
         const { from, to } = stations.get();
         if (from) url.searchParams.set('from', from);
@@ -151,7 +151,7 @@ export function initShare(stations: Stations): void {
     const to = query.get('to');
     if (from && to) {
       stations.set(from, to);
-      showTab('s2s');
+      showTab(location.hash.slice(1) === 'cost' ? 'cost' : 's2s');
     }
     if (messages.length > 0) showToast(byId('calToastS2s'), `分享参数：${messages.join('；')}`);
   });

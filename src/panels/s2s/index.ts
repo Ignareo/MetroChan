@@ -268,6 +268,9 @@ export function initStations(): Stations {
   });
   onHearingChange(renderRoute);
   window.addEventListener('resize', () => fitMapLabels());
+  document.addEventListener('metrochan:tabchange', event => {
+    if ((event as CustomEvent<string>).detail === 'cost') rebuild();
+  });
   rebuild();
   void renderRoute();
 

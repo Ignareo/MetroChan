@@ -1,9 +1,9 @@
 import { byId } from './dom';
 
-type Tab = 's2s' | 'dist' | 'cities' | 'change';
+export type Tab = 's2s' | 'cost' | 'dist' | 'cities' | 'change';
 
 function isTab(value: string | undefined): value is Tab {
-  return value === 's2s' || value === 'dist' || value === 'cities' || value === 'change';
+  return value === 's2s' || value === 'cost' || value === 'dist' || value === 'cities' || value === 'change';
 }
 
 export function currentTab(): Tab {
@@ -23,6 +23,7 @@ export function showTab(tab: Tab): void {
   for (const panel of document.querySelectorAll('.panel')) {
     panel.classList.toggle('active', panel.id === `panel-${tab}`);
   }
+  document.dispatchEvent(new CustomEvent('metrochan:tabchange', { detail: tab }));
 }
 
 export function restoreOnLoad(restore: (query: URLSearchParams) => void): void {
