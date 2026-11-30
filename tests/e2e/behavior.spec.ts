@@ -96,23 +96,30 @@ test('sharing includes optional station and window parameters and restores the v
   await expect(page.locator('#startDateLabelS2s')).toHaveText('2026-12-01');
   await expect(page.locator('#weekendTripsS2s')).toHaveValue('0');
   await expectPlan(page.locator('#routeResult'), routeCases.transfer, routeCases.transfer.plans[0]);
+  await page.locator('#compareFoldS2s > summary').click();
   const best = page.locator('#costTableS2s tr.best');
   await expect(best).toContainText('计次票 45 次');
   await expect(best.locator('td.cst')).toHaveText('¥ 210.0');
   await expect(best.getByRole('cell', { name: '最低', exact: true })).toBeVisible();
 });
 
-test('window block leads the s2s costbox and fare items stack on their own rows', async ({ page }) => {
+test('票根成本区顺序与三个折叠的初始状态', async ({ page }) => {
   await page.goto('./');
-  const order = await page.locator('#panel-s2s .costbox').evaluate(box =>
-    Array.from(box.children).map(child => child.id || child.className));
-  expect(order.slice(0, 3)).toEqual(['commuteWindowS2s', 'buyAdviceS2s', 'costTableS2s']);
+  const order = await page.locator('#commuteCostS2s').evaluate(section =>
+    Array.from(section.children).map(child => child.id || child.className));
+  expect(order).toEqual([
+    'cost-head', 'paramsFoldS2s', 'buyAdviceS2s',
+    'sceneLineS2s', 'compareFoldS2s', 'rulesFoldS2s',
+  ]);
+  await expect(page.locator('#paramsFoldS2s')).toHaveAttribute('open', '');
+  await expect(page.locator('#compareFoldS2s')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#rulesFoldS2s')).not.toHaveAttribute('open', '');
 
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    const rows = await page.locator('.win-fare-item').evaluateAll(elements =>
+    const rows = await page.locator('#workdayFareS2s, #weekendFareS2s').evaluateAll(elements =>
       elements.map(element => Math.round(element.getBoundingClientRect().top)));
-    expect(new Set(rows).size, `fare items occupy separate rows at ${width}px`).toBe(2);
+    expect(new Set(rows).size, `fare fields occupy separate rows at ${width}px`).toBe(2);
   }
 
   await page.getByRole('button', { name: '按乘距', exact: true }).click();
@@ -193,13 +200,14 @@ test('route map identifies the interchange and reveals intermediate stops on dem
 
 test('默认窗口表：30 格色带、22/8/0 分桶、45 次卡最低', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('#windowDaysS2s')).toHaveText('上班 22 天 · 周末 8 天 · 放假 0 天');
-  await expect(page.locator('#windowTripsS2s')).toContainText('44 程');
+  await expect(page.locator('#windowDaysTextS2s')).toHaveText('上班 22 天 · 周末 8 天 · 放假 0 天');
+  await expect(page.locator('#sceneLineS2s')).toHaveText('2026-12-01 起 · 工作日通勤 44 程 · 非工作日 0 程');
   await expect(page.locator('#calBandS2s i')).toHaveCount(30);
   await expect(page.locator('#calBandS2s i.used')).toHaveCount(0);
   await expect(page.locator('#tripAdviceS2s'))
     .toHaveText('（5 次以内，45 次卡最省；6 次及以上，60 次卡最省）');
   await expect(page.locator('#calToastS2s')).toBeHidden();
+  await page.locator('#compareFoldS2s > summary').click();
   const best = page.locator('#costTableS2s tr.best');
   await expect(best).toContainText('计次票 45 次');
   await expect(best.locator('td.cst')).toHaveText('¥ 210.0');
@@ -213,7 +221,7 @@ test('非工作日出行次数切到 8：60 程由 60 次卡最低，档位建�
   const bandBefore = await page.locator('#calBandS2s').innerHTML();
   await setWeekendTrips(page, 8);
   await expect(page.locator('#weekendTripsS2s')).toHaveValue('8');
-  await expect(page.locator('#windowTripsS2s')).toContainText('60 程');
+  await expect(page.locator('#buyMetricsS2s')).toContainText('60 程/月');
   await expect(page.locator('#tripAdviceS2s')).toHaveText(advice);
   await expect(page.locator('#calBandS2s i.used')).toHaveCount(0);
   expect(await page.locator('#calBandS2s').innerHTML(), '色带不随当前次数变化').toBe(bandBefore);
@@ -309,22 +317,22 @@ test('旧 rides 参数无 v 也提示，且次数仍由窗口推导', async ({ p
   const to = encodeURIComponent('徐家汇');
   await page.goto(`./?from=${from}&to=${to}&rides=52#s2s`);
   await expect(page.locator('#ridesS2s')).toHaveCount(0);
-  await expect(page.locator('#windowTripsS2s')).toContainText('44 程');
+  await expect(page.locator('#sceneLineS2s')).toContainText('工作日通勤 44 程');
   await expect(page.locator('#calToastS2s')).toContainText('rides=52 已不再支持');
 });
 
-test('摘要卡六字段联动：默认 45 卡 ¥210.0，次数 3 时 ¥240.0 且缺 5 程', async ({ page }) => {
+test('票根摘要联动：默认 45 卡 210.0，次数 3 时 240.0 且缺 5 程', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('#buyTripsS2s')).toHaveText('非工作日出行 0 次 · 往返 0 程');
   await expect(page.locator('#buyPlanS2s')).toHaveText('计次票 45 次');
-  await expect(page.locator('#buyCostS2s')).toHaveText('¥210.0');
-  await expect(page.locator('#buyAvgS2s')).toHaveText('¥4.8');
-  await expect(page.locator('#buyCoverS2s')).toContainText('已覆盖 44 / 45 程 · 规划剩余 1 次');
-  await expect(page.locator('#buyExpireS2s')).toHaveText('2026-12-30');
+  await expect(page.locator('.stub-cur')).toHaveText('¥');
+  await expect(page.locator('#buyCostS2s')).toHaveText('210.0');
+  await expect(page.locator('#buyMetricsS2s'))
+    .toHaveText('44 程/月 · 均次 ¥4.8 · 已覆盖 44 / 45 程 · 规划剩余 1 次');
+  await expect(page.locator('#buySaveS2s')).toHaveText('比不买卡省 ¥36.6');
 
   await setWeekendTrips(page, 3);
-  await expect(page.locator('#buyCostS2s')).toHaveText('¥240.0');
-  await expect(page.locator('#buyCoverS2s')).toContainText('还差 5 程不覆盖');
+  await expect(page.locator('#buyCostS2s')).toHaveText('240.0');
+  await expect(page.locator('#buyMetricsS2s')).toContainText('还差 5 程不覆盖');
 });
 
 test('用户可见文案无字母 k，次数 label 严格匹配', async ({ page }) => {
@@ -338,14 +346,14 @@ test('用户可见文案无字母 k，次数 label 严格匹配', async ({ page 
 test('纯窗口链接无 from/to：生效且不切 tab、不报错', async ({ page }) => {
   await page.goto('./?s=2026-02-01&v=2#s2s');
   await expect(page.locator('#startDateLabelS2s')).toHaveText('2026-02-01');
-  await expect(page.locator('#windowDaysS2s')).toHaveText('上班 15 天 · 周末 6 天 · 放假 9 天');
-  await expect(page.locator('#windowTripsS2s')).toContainText('30 程');
+  await expect(page.locator('#windowDaysTextS2s')).toHaveText('上班 15 天 · 周末 6 天 · 放假 9 天');
+  await expect(page.locator('#sceneLineS2s')).toContainText('工作日通勤 30 程');
   await expect(page.locator('#calToastS2s')).toBeHidden();
   await expect(page.locator('#fromSelPick button')).toHaveText('人民广场');
   await expect(page.locator('#toSelPick button')).toHaveText('徐家汇');
 });
 
-test('窄屏票价输入分两行、参考价行可见且无采用按钮与 ¥6 后缀', async ({ page }) => {
+test('窄屏票价输入分两行、档位提示可见且无采用按钮与 ¥6 后缀', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');
   const workday = await page.locator('#workdayFareS2s').boundingBox();
@@ -353,12 +361,17 @@ test('窄屏票价输入分两行、参考价行可见且无采用按钮与 ¥6 
   expect(workday).not.toBeNull();
   expect(weekend).not.toBeNull();
   expect(weekend!.y, '390px 下两个票价输入框分属两行').not.toBe(workday!.y);
-  await expect(page.locator('#refRowS2s')).toBeVisible();
+  await expect(page.locator('#tripAdviceS2s')).toBeVisible();
   await expect(page.getByText('采用参考价', { exact: true })).toHaveCount(0);
-  await expect(page.locator('#pwValS2s, #pnValS2s, #adoptRefS2s')).toHaveCount(0);
-  await expect(page.locator('.win-fare-row')).not.toContainText('¥');
+  await expect(page.locator('#pwValS2s, #pnValS2s, #adoptRefS2s, #refRowS2s')).toHaveCount(0);
+  await expect(page.locator('#commuteWindowS2s')).not.toContainText('¥');
   await expect(page.locator('#workdayFareS2s')).toHaveValue('6');
   await expect(page.locator('#weekendFareS2s')).toHaveValue('6');
+  const width = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    inner: window.innerWidth,
+  }));
+  expect(width.scroll, '390px 视口无横向溢出').toBeLessThanOrEqual(width.inner);
 });
 
 test('起始日 info 气泡：hover 显示、移开和 Escape 隐藏并同步 aria-expanded', async ({ page }) => {
@@ -385,16 +398,26 @@ test('起始日 info 气泡：hover 显示、移开和 Escape 隐藏并同步 ar
   await expect(info).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('窗口块 DOM 顺序：head → 色带 → 开关 → 票价 → 次数 → 参考价 → 摘要', async ({ page }) => {
+test('三个折叠互不联动，方案对比表五列表头逐字正确', async ({ page }) => {
   await page.goto('./');
-  const order = await page.locator('#commuteWindowS2s').evaluate(box =>
-    Array.from(box.children)
-      .filter(element => !element.classList.contains('win-pop') && !element.classList.contains('cal-toast'))
-      .map(element => element.id || element.className));
-  expect(order).toEqual([
-    'win-head', 'calBandS2s', 'win-toggles', 'win-fare-row',
-    'win-k-row', 'refRowS2s', 'windowSummaryS2s',
-  ]);
+  const params = page.locator('#paramsFoldS2s');
+  const compare = page.locator('#compareFoldS2s');
+  const rules = page.locator('#rulesFoldS2s');
+  await expect(params).toHaveAttribute('open', '');
+  await expect(compare).not.toHaveAttribute('open', '');
+  await expect(rules).not.toHaveAttribute('open', '');
+
+  await compare.locator('summary').click();
+  await expect(compare).toHaveAttribute('open', '');
+  await expect(params).toHaveAttribute('open', '');
+  await expect(rules).not.toHaveAttribute('open', '');
+  await expect(page.locator('#costTableS2s thead th'))
+    .toHaveText(['方案', '单价', '月成本', '均次', '对比最低']);
+
+  await rules.locator('summary').click();
+  await expect(rules).toHaveAttribute('open', '');
+  await expect(params).toHaveAttribute('open', '');
+  await expect(compare).toHaveAttribute('open', '');
 });
 
 test.describe('移动端起始日 info 气泡', () => {
