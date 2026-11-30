@@ -47,7 +47,7 @@
   </div>
 
   <div class="share-bar">
-    <label class="share-opt"><input type="checkbox" id="shareWithParams" checked> 带上起点、终点和每月乘坐次数</label>
+    <label class="share-opt"><input type="checkbox" id="shareWithParams" checked> 带上起点、终点和起始日等窗口设置</label>
     <button type="button" class="share-btn" id="shareBtn" title="复制当前视图链接">
       <span id="shareBtnText">🔗 复制分享链接</span>
     </button>
@@ -155,7 +155,7 @@
           <button data-pair="花桥,滴水湖">花桥 → 滴水湖</button>
           <button data-pair="滴水湖,西岑">滴水湖 → 西岑（全网最远）</button>
         </div>
-        <label class="toggle hearing-toggle"><input type="checkbox" id="showHearingS2s"> 显示听证方案一、二（未采纳）</label>
+        <label class="toggle hearing-toggle"><input type="checkbox" id="showHearingS2s"> 显示听证方案一、二（未采纳）· 只影响上方路线票价卡，不影响成本表</label>
         <div class="route-result" id="routeResult"></div>
       </div>
     </section>
@@ -163,21 +163,71 @@
     <section>
       <h2>月度通勤成本估算 <span class="tag">按此站对</span></h2>
       <div class="costbox">
-        <div class="cost-inputs">
-          <label for="ridesS2s">每月乘坐次数</label>
-          <input type="range" id="ridesS2sRange" min="1" max="120" value="44" class="rides-range" aria-label="每月乘坐次数滑块">
-          <input type="number" id="ridesS2s" min="1" max="200" value="44">
-          <span class="km-label">次/月</span>
-          <label class="toggle"><input type="checkbox" id="discountS2s" checked> 计入满额后 9 折（老方案满 70 / 新方案满 90 / 听证方案满 100 元）</label>
-        </div>
-        <div class="ride-chips" data-target="s2s">
-            <button type="button" data-rides="22">22 次 · 单程通勤</button>
-            <button type="button" data-rides="44">44 次 · 22 天往返</button>
-            <button type="button" data-rides="52">52 次 · 26 天往返</button>
-            <button type="button" data-rides="60">60 次 · 30 天往返</button>
+        <div class="win-block" id="commuteWindowS2s">
+          <div class="win-head">
+            <span class="win-k">时间窗口</span>
+            <label class="win-lbl" for="startDateS2s">激活起始日</label>
+            <button type="button" class="win-date" id="startDateBtnS2s"
+                    aria-haspopup="dialog" aria-expanded="false" aria-label="选择激活起始日，当前 2026-12-01">
+              <span id="startDateLabelS2s">2026-12-01</span>
+            </button>
+            <input type="date" id="startDateS2s" class="sr-only" value="2026-12-01"
+                   min="2026-01-01" max="2027-12-02" tabindex="-1" aria-hidden="true">
           </div>
+          <div class="win-pop" id="startDatePopS2s" role="dialog" aria-label="选择激活起始日" hidden>
+            <div class="win-pop-head">
+              <button type="button" class="win-nav" data-nav="-1" aria-label="上一月">‹</button>
+              <span class="win-month" id="startDateMonthS2s"></span>
+              <button type="button" class="win-nav" data-nav="1" aria-label="下一月">›</button>
+            </div>
+            <div class="win-week" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+            <div class="win-grid" id="startDateGridS2s" role="grid"></div>
+            <p class="win-pop-note">30 天窗口须完整落在 2026–2027（最晚 2027-12-02）</p>
+          </div>
+          <p class="win-hint" id="startDateHintS2s">计次票自激活日起 30 个自然日有效，购买后须在 7 个自然日内手动激活。</p>
+          <div class="win-toggles">
+            <label class="toggle"><input type="checkbox" id="saturdayModeS2s"> 周六是否上班</label>
+            <label class="toggle"><input type="checkbox" id="makeupModeS2s"> 是否调休</label>
+          </div>
+          <div class="win-k-row">
+            <label for="weekendTripsS2s" id="tripLabelS2s">非工作日出行次数（周末 8 天 · 放假 0 天）</label>
+            <input type="range" id="weekendTripsS2s" min="0" max="8" step="1" value="0" class="win-range">
+            <span class="win-kval" id="kValS2s">非工作日出行 0 次 · 往返 0 程</span>
+          </div>
+          <div class="win-fare-row">
+            <label for="workdayFareS2s">上班单程票价</label>
+            <input type="number" id="workdayFareS2s" min="3" max="15" step="1" value="6">
+            <span class="win-yen" id="pwValS2s">¥6</span>
+            <label for="weekendFareS2s">非工作日单程票价</label>
+            <input type="number" id="weekendFareS2s" min="3" max="15" step="1" value="6">
+            <span class="win-yen" id="pnValS2s">¥6</span>
+            <button type="button" class="win-adopt" id="adoptRefS2s" hidden>采用参考价</button>
+          </div>
+          <p class="win-ref" id="refRowS2s" hidden><span id="refTextS2s"></span><span class="win-warn" id="refWarnS2s" hidden></span></p>
+          <div class="win-band" id="calBandS2s" role="img" aria-label="30 天窗口色带：上班 22 天 · 周末 8 天 · 放假 0 天"></div>
+          <div class="win-sum" id="windowSummaryS2s">
+            <div class="sum-days" id="windowDaysS2s">上班 22 天 · 周末 8 天 · 放假 0 天</div>
+            <div class="sum-trips" id="windowTripsS2s">工作日通勤 44 程 + 非工作日往返 0 程 = 总计乘车 44 程</div>
+          </div>
+          <div class="cal-toast" id="calToastS2s" role="status" aria-live="polite" hidden></div>
+        </div>
+        <div class="buy-card" id="buyAdviceS2s" aria-live="polite">
+          <div class="bc-head" id="buyTripsS2s">非工作日出行 0 次 · 往返 0 程</div>
+          <div class="bc-grid">
+            <div class="bc-cell bc-plan"><span class="bc-k">最优方案</span><span class="bc-v" id="buyPlanS2s">计次票 45 次</span></div>
+            <div class="bc-cell bc-cost"><span class="bc-k">预计花费</span><span class="bc-v" id="buyCostS2s">¥210.0</span></div>
+            <div class="bc-cell bc-avg"><span class="bc-k">均次</span><span class="bc-v" id="buyAvgS2s">¥4.8</span></div>
+            <div class="bc-cell bc-cover"><span class="bc-k">覆盖·剩余</span><span class="bc-v" id="buyCoverS2s">已覆盖 44 / 45 程 · 规划剩余 1 次</span></div>
+            <div class="bc-cell bc-expire"><span class="bc-k">到期日</span><span class="bc-v" id="buyExpireS2s">2026-12-30</span></div>
+          </div>
+        </div>
         <div id="costTableS2s"></div>
-        <div class="hint">计次票为 30 天内固定次数（35/45/60/90 次），与单程票价互斥；满额 9 折优惠仅适用于刷码/刷卡的单程付费：老方案为月累计满 70 元后 9 折，新方案为满 90 元，听证方案为满 100 元。「最低」在新方案、听证方案与计次票中评比，老方案仅作参照。</div>
+        <details class="kt-details" id="kTableS2s">
+          <summary id="kTableSummaryS2s">前后两次对比：非工作日出行 0–2 次</summary>
+          <div class="kt-wrap" id="kTableBodyS2s"></div>
+          <p class="kt-foot">「与最低差」以全部非工作日出行次数（{from}–{to} 次）中最低的顺序口径成本 ¥{yuan(globalMinJiao)}（{bestN} 次）为基准。</p>
+        </details>
+        <div class="hint">本表只有新方案（2026-12 生效）与计次票，不含老方案与听证方案；不买卡按自然月累计满 90 元后 9 折，计次票与 9 折互斥。计次票为 30 天内固定次数（35/45/60/90 次），自激活日起 30 个自然日有效。</div>
       </div>
     </section>
   </div>
