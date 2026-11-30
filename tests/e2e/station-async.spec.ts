@@ -37,5 +37,7 @@ test('a late official route cannot replace a newly selected same-station result'
   }
   await page.waitForLoadState('networkidle');
   await expect(page.locator('#routeResult')).toHaveText('起点和终点相同。');
-  await expect(page.locator('#costTableS2s')).toBeEmpty();
+  await expect(page.locator('#costTableS2s tbody tr')).toHaveCount(5);
+  await expect(page.locator('#costTableS2s tr.best')).toContainText('计次票 45 次');
+  await expect(page.locator('#windowTripsS2s')).toContainText('44 程');
 });

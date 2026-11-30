@@ -100,10 +100,15 @@ test('a fresh offline launch restores a shared trip and serves never-viewed offi
   await context.setOffline(true);
   const launch = await context.newPage();
   const { from, to, plans, newFare } = routeCases.long;
-  const query = new URLSearchParams({ from, to, rides: '52' });
+  const query = new URLSearchParams({
+    from, to, s: '2026-02-01', k: '6', pw: '7', pn: '6', mk: '0', sat: '0', v: '2',
+  });
   const response = await launch.goto(`./?${query}#s2s`);
   expect(response?.fromServiceWorker()).toBe(true);
-  await expect(launch.locator('#ridesS2s')).toHaveValue('52');
+  await expect(launch.locator('#ridesS2s')).toHaveCount(0);
+  await expect(launch.locator('#startDateLabelS2s')).toHaveText('2026-02-01');
+  await expect(launch.locator('#weekendTripsS2s')).toHaveValue('6');
+  await expect(launch.locator('#workdayFareS2s')).toHaveValue('7');
   const result = launch.locator('#routeResult');
   await expect(result.locator('.fm-1')).toHaveText('官方实测票价');
   await expect(result.locator('.fare-big')).toHaveText(`${newFare}元`);

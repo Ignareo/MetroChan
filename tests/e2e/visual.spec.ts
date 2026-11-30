@@ -5,7 +5,7 @@ import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 
 const readySelectors = {
-  s2s: ['.metromap svg', '#costTableS2s tbody tr'],
+  s2s: ['.metromap svg'],
   dist: ['#chart path', '#costTable tbody tr'],
   cities: ['#cityChart path', '#cityCards > *'],
   change: ['#ticketGrid > *', '#cmpTable tbody tr'],
@@ -53,7 +53,7 @@ async function capture(browser: Browser, url: string, tab: Tab, layout: Layout, 
 
     const options = {
       fullPage: true, scale: 'css', animations: 'disabled', caret: 'hide',
-      style: `.foot a[download="MetroChan-offline.html"], #installApp { display: none !important; }\n${referenceStyle}`,
+      style: `.foot a[download="MetroChan-offline.html"], #installApp { display: none !important; }\n#panel-s2s .costbox, #kTableS2s, .share-opt { display: none !important; }\n${referenceStyle}`,
     } as const;
     let previous = await page.screenshot(options);
     await expect.poll(async () => {

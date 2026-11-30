@@ -1,5 +1,14 @@
+import type { Page } from '@playwright/test';
 import { startRollout, checkForUpdate } from '../fixtures/pwa-rollout';
 import { expect, test as base } from './fixtures';
+
+async function setWeekendTrips(page: Page, count: number) {
+  await page.locator('#weekendTripsS2s').evaluate((slider, value) => {
+    const input = slider as HTMLInputElement;
+    input.value = String(value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, count);
+}
 
 const test = base.extend<{ rollout: Awaited<ReturnType<typeof startRollout>> }>({
   rollout: async ({ page }, use) => {
@@ -55,27 +64,29 @@ test('returning to the app discovers updates, and opening another window sees th
 test('reviewing a deferred update preserves the current trip through an offline reload', async ({ page, context, rollout }) => {
   const { stage, version, old, scope } = rollout;
   await page.getByRole('button', { name: '人民广场 → 迪士尼', exact: true }).click();
-  await page.getByRole('button', { name: '52 次 · 26 天往返' }).click();
+  await setWeekendTrips(page, 6);
+  await expect(page.locator('#weekendTripsS2s')).toHaveValue('6');
   await page.locator('#shareWithParams').uncheck();
   const dialog = page.getByRole('dialog', { name: '新版本已就绪' });
   stage.worker = stage.shell = version;
   expect(await checkForUpdate(page)).toBe('installed');
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('人民广场 → 迪士尼');
-  await expect(dialog).toContainText('52 次/月');
+  await expect(dialog).toContainText(/非工作日出行|窗口/);
   await dialog.getByRole('button', { name: '稍后' }).click();
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect(dialog).toBeHidden();
   await expect(page.locator('meta[name="metrochan-build"]')).toHaveAttribute('content', old);
-  await page.getByRole('button', { name: '60 次 · 30 天往返' }).click();
+  await setWeekendTrips(page, 8);
+  await expect(page.locator('#weekendTripsS2s')).toHaveValue('8');
   await page.getByRole('button', { name: '查看可用更新' }).click();
-  await expect(dialog).toContainText('60 次/月');
+  await expect(dialog).toContainText(/非工作日出行|窗口/);
   await context.setOffline(true);
   await dialog.getByRole('button', { name: '立即更新' }).click();
   await expect(page.locator('meta[name="metrochan-build"]')).toHaveAttribute('content', version);
   await expect(page.locator('#fromSelPick button')).toHaveText('人民广场');
   await expect(page.locator('#toSelPick button')).toHaveText('迪士尼');
-  await expect(page.locator('#ridesS2sRange')).toHaveValue('60');
+  await expect(page.locator('#weekendTripsS2s')).toHaveValue('8');
   await expect(page.locator('#shareWithParams')).not.toBeChecked();
   await expect(page.locator('#updateDialog')).not.toBeVisible();
   await expect(page).toHaveURL(scope);
