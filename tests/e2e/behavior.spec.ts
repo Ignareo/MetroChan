@@ -56,11 +56,7 @@ for (const [kind, route] of Object.entries(routeCases)) {
 }
 
 async function setWeekendTrips(page: Page, count: number) {
-  await page.locator('#weekendTripsS2s').evaluate((slider, value) => {
-    const input = slider as HTMLInputElement;
-    input.value = String(value);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, count);
+  await page.locator('#weekendTripsS2s').fill(String(count));
 }
 
 async function setFare(page: Page, selector: string, value: number) {
@@ -200,6 +196,9 @@ test('默认窗口表：30 格色带、22/8/0 分桶、45 次卡最低', async (
   await expect(page.locator('#windowDaysS2s')).toHaveText('上班 22 天 · 周末 8 天 · 放假 0 天');
   await expect(page.locator('#windowTripsS2s')).toContainText('44 程');
   await expect(page.locator('#calBandS2s i')).toHaveCount(30);
+  await expect(page.locator('#calBandS2s i.used')).toHaveCount(0);
+  await expect(page.locator('#tripAdviceS2s'))
+    .toHaveText('（5 次以内，45 次卡最省；6 次及以上，60 次卡最省）');
   await expect(page.locator('#calToastS2s')).toBeHidden();
   const best = page.locator('#costTableS2s tr.best');
   await expect(best).toContainText('计次票 45 次');
@@ -207,15 +206,31 @@ test('默认窗口表：30 格色带、22/8/0 分桶、45 次卡最低', async (
   await expect(best.getByRole('cell', { name: '最低', exact: true })).toBeVisible();
 });
 
-test('非工作日出行次数切到 8：60 程由 60 次卡最低，45 次卡 ¥300.0', async ({ page }) => {
+test('非工作日出行次数切到 8：60 程由 60 次卡最低，档位建议不变且色带不变', async ({ page }) => {
   await page.goto('./');
+  const advice = '（5 次以内，45 次卡最省；6 次及以上，60 次卡最省）';
+  await expect(page.locator('#tripAdviceS2s')).toHaveText(advice);
+  const bandBefore = await page.locator('#calBandS2s').innerHTML();
   await setWeekendTrips(page, 8);
+  await expect(page.locator('#weekendTripsS2s')).toHaveValue('8');
   await expect(page.locator('#windowTripsS2s')).toContainText('60 程');
+  await expect(page.locator('#tripAdviceS2s')).toHaveText(advice);
+  await expect(page.locator('#calBandS2s i.used')).toHaveCount(0);
+  expect(await page.locator('#calBandS2s').innerHTML(), '色带不随当前次数变化').toBe(bandBefore);
   const best = page.locator('#costTableS2s tr.best');
   await expect(best).toContainText('计次票 60 次');
   await expect(best.locator('td.cst')).toHaveText('¥ 270.0');
   const pass45 = page.locator('#costTableS2s tr').filter({ hasText: '计次票 45 次' });
   await expect(pass45.locator('td.cst')).toHaveText('¥ 300.0');
+});
+
+test('次数输入框越界 99 被 clamp 到窗口上限并有 toast', async ({ page }) => {
+  await page.goto('./');
+  await setWeekendTrips(page, 99);
+  await expect(page.locator('#weekendTripsS2s')).toHaveValue('8');
+  await expect(page.locator('#calToastS2s')).toBeVisible();
+  await expect(page.locator('#calToastS2s')).toContainText('非工作日出行次数已按窗口上限 8 收敛');
+  await expect(page.locator('#calBandS2s i.used')).toHaveCount(0);
 });
 
 test('跨月分桶：2026-02-01 不买卡 ¥172.2 而不是整窗单桶 ¥171.0', async ({ page }) => {
@@ -317,8 +332,7 @@ test('用户可见文案无字母 k，次数 label 严格匹配', async ({ page 
   const all = await page.locator('#commuteWindowS2s, #buyAdviceS2s, #costTableS2s')
     .evaluateAll(elements => elements.map(element => (element as HTMLElement).innerText).join('\n'));
   expect(all).not.toMatch(/[kK]/);
-  await expect(page.locator('label[for="weekendTripsS2s"]'))
-    .toHaveText('非工作日出行次数（周末 8 天 · 放假 0 天）');
+  await expect(page.locator('label[for="weekendTripsS2s"]')).toHaveText('非工作日出行次数');
 });
 
 test('纯窗口链接无 from/to：生效且不切 tab、不报错', async ({ page }) => {
