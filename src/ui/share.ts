@@ -105,7 +105,7 @@ export function initShare(stations: Stations): void {
     const messages: string[] = [];
     const version = query.get('v');
     const supported = version === '2';
-    if (!supported) messages.push('分享参数版本不受支持，已忽略窗口设置');
+    if (!supported) messages.push('版本不受支持，已忽略窗口设置');
 
     const patch: Partial<WindowState> = {};
     if (supported) {
