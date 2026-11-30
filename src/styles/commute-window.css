@@ -76,4 +76,14 @@
   .bc-grid{grid-template-columns:1fr}
   .win-head,.win-k-row,.win-fare-row{gap:6px}
   .ktable .col-diff{display:none}
+  /* 只收紧 s2s 成本表，dist/其它表格不受影响 */
+  #costTableS2s{overflow-x:auto}
+  #costTableS2s .cost th,
+  #costTableS2s .cost td{white-space:nowrap;padding:6px 3px;font-size:10.5px}
+  #costTableS2s .cost th{font-size:10px}
+  #costTableS2s .cost tr.best .cst{font-size:12px}
+}
+@media (max-width:480px){
+  #costTableS2s .cost th:nth-child(5),
+  #costTableS2s .cost td:nth-child(5){display:none}
 }
