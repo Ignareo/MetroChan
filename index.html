@@ -190,9 +190,10 @@
             <label class="toggle"><input type="checkbox" id="makeupModeS2s"> 是否调休</label>
           </div>
           <div class="win-k-row">
-            <label for="weekendTripsS2s" id="tripLabelS2s">非工作日出行次数（周末 8 天 · 放假 0 天）</label>
-            <input type="range" id="weekendTripsS2s" min="0" max="8" step="1" value="0" class="win-range">
-            <span class="win-kval" id="kValS2s">非工作日出行 0 次 · 往返 0 程</span>
+            <label for="weekendTripsS2s">非工作日出行次数</label>
+            <input type="number" id="weekendTripsS2s" min="0" max="8" step="1" value="0" inputmode="numeric" class="win-num">
+            <span class="win-kunit">次</span>
+            <span class="win-advice" id="tripAdviceS2s">（5 次以内，45 次卡最省；6 次及以上，60 次卡最省）</span>
           </div>
           <div class="win-fare-row">
             <div class="win-fare-item">

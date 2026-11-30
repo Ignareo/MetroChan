@@ -26,7 +26,14 @@ import { createEndpoint } from './picker';
 import { renderJourney, wireJourney } from './journey';
 import { renderMapBox, wireMap, fitMapLabels } from './map';
 import { estimateResult, priceCards } from './result';
-import { renderBand, renderBuyAdvice, renderSummary, renderWindowCostTable, type WindowTableInput } from './window-view.ts';
+import {
+  renderBand,
+  renderBuyAdvice,
+  renderSummary,
+  renderWindowCostTable,
+  tripAdvice,
+  type WindowTableInput,
+} from './window-view.ts';
 
 export interface WindowState {
   s: string;
@@ -56,9 +63,8 @@ export function initStations(): Stations {
   const startDateInput = byId<HTMLInputElement>('startDateS2s');
   const saturdayMode = byId<HTMLInputElement>('saturdayModeS2s');
   const makeupMode = byId<HTMLInputElement>('makeupModeS2s');
-  const slider = byId<HTMLInputElement>('weekendTripsS2s');
-  const tripLabel = byId('tripLabelS2s');
-  const tripValue = byId('kValS2s');
+  const tripsInput = byId<HTMLInputElement>('weekendTripsS2s');
+  const tripAdviceEl = byId('tripAdviceS2s');
   const workdayFare = byId<HTMLInputElement>('workdayFareS2s');
   const weekendFare = byId<HTMLInputElement>('weekendFareS2s');
   const refRow = byId('refRowS2s');
@@ -139,24 +145,38 @@ export function initStations(): Stations {
     picker.setValue(state.s);
     saturdayMode.checked = state.sat;
     makeupMode.checked = state.mk;
-    slider.max = String(summary.nonWorkDates.length);
-    slider.value = String(nonWorkTrips);
-    tripLabel.textContent = `非工作日出行次数（周末 ${summary.weekendDays} 天 · 放假 ${summary.holidays} 天）`;
-    tripValue.textContent = `非工作日出行 ${nonWorkTrips} 次 · 往返 ${2 * nonWorkTrips} 程`;
+    tripsInput.max = String(summary.nonWorkDates.length);
+    tripsInput.value = String(nonWorkTrips);
+    tripAdviceEl.textContent = tripAdvice(summary, tripOptions, PASSES);
     workdayFare.value = String(state.pw);
     weekendFare.value = String(state.pn);
 
-    renderBand(band, summary, new Set(summary.nonWorkDates.slice(0, nonWorkTrips)));
+    renderBand(band, summary);
     renderSummary(daysEl, tripsEl, summary, nonWorkTrips, rides);
     renderWindowCostTable(costTable, input);
     renderBuyAdvice(buyCard, input);
     renderRefRow();
   }
 
-  slider.addEventListener('input', () => {
-    state.k = Number.parseInt(slider.value, 10) || 0;
+  function onTripsInput(): void {
+    const raw = tripsInput.value.trim();
+    const parsed = /^\d+$/.test(raw) ? Number.parseInt(raw, 10) : Number.NaN;
+    const cap = Number.parseInt(tripsInput.max, 10) || 0;
+    let next: number;
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      next = 0;
+      showToast(toast, `非工作日出行次数 ${raw || '空'} 非法，已回落 0`);
+    } else if (parsed > cap) {
+      next = cap;
+      showToast(toast, `非工作日出行次数已按窗口上限 ${cap} 收敛`);
+    } else {
+      next = parsed;
+    }
+    state.k = next;
     rebuild();
-  });
+  }
+  tripsInput.addEventListener('input', onTripsInput);
+  tripsInput.addEventListener('change', onTripsInput);
   saturdayMode.addEventListener('change', () => { state.sat = saturdayMode.checked; rebuild(); });
   makeupMode.addEventListener('change', () => { state.mk = makeupMode.checked; rebuild(); });
   workdayFare.addEventListener('change', () => { state.pw = normalizeFare(Number(workdayFare.value)); rebuild(); });
