@@ -121,12 +121,12 @@ test('sharing includes optional station and window parameters and restores the v
   await expect(best.getByRole('cell', { name: '最低', exact: true })).toBeVisible();
 });
 
-test('票根成本区顺序与三个折叠的初始状态', async ({ page }) => {
+test('票根成本区顺序与参数区常显、两个折叠的初始状态', async ({ page }) => {
   await gotoCost(page);
   const order = await page.locator('#commuteCostS2s').evaluate(section =>
     Array.from(section.children).map(child => child.id || child.className));
   expect(order).toEqual([
-    'cost-head', 'commuteWindowS2s', 'buyAdviceS2s',
+    'commuteWindowS2s', 'buyAdviceS2s',
     'sceneLineS2s', 'compareFoldS2s', 'rulesFoldS2s',
   ]);
   await expect(page.locator('#paramsFoldS2s')).toHaveCount(0);
@@ -234,7 +234,7 @@ test('默认窗口表：30 格色带、22/8/0 分桶、45 次卡最低', async (
   await expect(page.locator('#calBandS2s i')).toHaveCount(30);
   await expect(page.locator('#calBandS2s i.used')).toHaveCount(0);
   await expect(page.locator('#tripAdviceS2s'))
-    .toHaveText('（5 次以内，45 次卡最省；6 次及以上，60 次卡最省）');
+    .toHaveText('非工作日出行 5 次以内，45 次卡最省；6 次及以上，60 次卡最省');
   await expect(page.locator('#calToastS2s')).toBeHidden();
   await openCompare(page);
   const best = page.locator('#costTableS2s tr.best');
@@ -245,7 +245,7 @@ test('默认窗口表：30 格色带、22/8/0 分桶、45 次卡最低', async (
 
 test('非工作日出行次数切到 8：60 程由 60 次卡最低，档位建议不变且色带不变', async ({ page }) => {
   await gotoCost(page);
-  const advice = '（5 次以内，45 次卡最省；6 次及以上，60 次卡最省）';
+  const advice = '非工作日出行 5 次以内，45 次卡最省；6 次及以上，60 次卡最省';
   await expect(page.locator('#tripAdviceS2s')).toHaveText(advice);
   const bandBefore = await page.locator('#calBandS2s').innerHTML();
   await setWeekendTrips(page, 8);
@@ -272,6 +272,8 @@ test('次数输入框越界 99 被 clamp 到窗口上限并有 toast', async ({ 
 
 test('跨月分桶：2026-02-01 不买卡 ¥172.2 而不是整窗单桶 ¥171.0', async ({ page }) => {
   await gotoCost(page, '?s=2026-02-01&k=0&pw=6&pn=6&mk=0&sat=0&v=2');
+  await expect(page.locator('#tripAdviceS2s')).toHaveText(
+    '非工作日出行 1 次以内，不买卡最省；2–4 次，35 次卡最省；5–12 次，45 次卡最省；13 次及以上，60 次卡最省');
   const gray = page.locator('#costTableS2s tr').filter({ hasText: '不买卡' });
   await expect(gray.locator('td.cst')).toHaveText('¥ 172.2');
   await expect(gray.locator('td.cst')).not.toHaveText('¥ 171.0');
@@ -479,16 +481,19 @@ test('首列底色回归：best 行用 --red-bg，普通行首列与第二列同
   expect(colors.normalFirst, '普通行首列与第二列视觉底色一致').toBe(colors.normalSecond);
 });
 
-test('第 5 个 tab：月度通勤成本估算，切换后可见且分享参数可见', async ({ page }) => {
+test('第 5 个 tab：计次票对比，切换后可见且分享参数可见', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('.tab')).toHaveCount(5);
-  await expect(page.locator('.tab[data-tab="cost"]')).toHaveText('月度通勤成本估算');
+  await expect(page.locator('.tab[data-tab="cost"]')).toHaveText('计次票对比');
   await expect(page.locator('#panel-s2s #commuteCostS2s')).toHaveCount(0);
   await page.locator('.tab[data-tab="cost"]').click();
   await expect(page.locator('body')).toHaveAttribute('data-tab', 'cost');
   await expect(page.locator('#panel-cost')).toBeVisible();
   await expect(page).toHaveURL(/#cost$/);
   await expect(page.locator('.share-opt')).toBeVisible();
+  await expect(page.locator('#panel-cost .cost-head, #panel-cost .fold-hint')).toHaveCount(0);
+  await expect(page.getByText('为什么是这张票', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('展开才出现', { exact: true })).toHaveCount(0);
 });
 
 test.describe('移动端起始日 info 气泡', () => {
