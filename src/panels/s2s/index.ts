@@ -27,7 +27,15 @@ import { createEndpoint } from './picker';
 import { renderJourney, wireJourney } from './journey';
 import { renderMapBox, wireMap, fitMapLabels } from './map';
 import { estimateResult, priceCards } from './result';
-import { renderBand, renderBuyAdvice, renderSummary, renderWindowCostTable, type WindowTableInput } from './window-view.ts';
+import {
+  buildDecisionRows,
+  renderBand,
+  renderBuyAdvice,
+  renderDecisionTable,
+  renderSummary,
+  renderWindowCostTable,
+  type WindowTableInput,
+} from './window-view.ts';
 
 export interface WindowState {
   s: string;
@@ -74,6 +82,7 @@ export function initStations(): Stations {
   const toast = byId('calToastS2s');
   const buyCard = byId('buyAdviceS2s');
   const costTable = byId('costTableS2s');
+  const decisionBody = byId('kTableBodyS2s');
   const result = byId('routeResult');
 
   const state: WindowState = {
@@ -172,6 +181,7 @@ export function initStations(): Stations {
     renderSummary(daysEl, tripsEl, summary, nonWorkTrips, rides);
     renderWindowCostTable(costTable, input);
     renderBuyAdvice(buyCard, input);
+    renderDecisionTable(decisionBody, buildDecisionRows(summary, tripOptions, PASSES));
     renderRefRow();
   }
 

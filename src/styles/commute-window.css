@@ -75,4 +75,5 @@
   .win-band i{height:8px}
   .bc-grid{grid-template-columns:1fr}
   .win-head,.win-k-row,.win-fare-row{gap:6px}
+  .ktable .col-diff{display:none}
 }
