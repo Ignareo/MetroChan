@@ -66,10 +66,24 @@ async function setFare(page: Page, selector: string, value: number) {
   }, value);
 }
 
-test('sharing includes optional station and window parameters and restores the view', async ({ page }) => {
-  await page.goto('./');
-  const directory = new URL(page.url());
+async function gotoCost(page: Page, search = ''): Promise<void> {
+  await page.goto(`./${search}#cost`);
+}
+
+async function openCompare(page: Page): Promise<void> {
+  await page.locator('#compareFoldS2s > summary').click();
+}
+
+async function selectPresetOnCost(page: Page): Promise<void> {
+  await page.locator('.tab[data-tab="s2s"]').click();
   await selectDisneyPreset(page);
+  await page.locator('.tab[data-tab="cost"]').click();
+}
+
+test('sharing includes optional station and window parameters and restores the view', async ({ page }) => {
+  await gotoCost(page);
+  const directory = new URL(page.url());
+  await selectPresetOnCost(page);
   await page.locator('#qrBtn').click();
   const dialog = page.getByRole('dialog', { name: '二维码分享' });
   const shareText = dialog.locator('.qr-url');
@@ -77,7 +91,7 @@ test('sharing includes optional station and window parameters and restores the v
   const shared = new URL(await shareText.innerText());
   expect(shared.origin).toBe(directory.origin);
   expect(shared.pathname).toBe(directory.pathname);
-  expect(shared.hash).toBe('#s2s');
+  expect(shared.hash).toBe('#cost');
   expect(Object.fromEntries(shared.searchParams)).toEqual({
     from: '人民广场', to: '迪士尼', s: '2026-12-01', k: '0', pw: '6', pn: '6', mk: '0', sat: '0', v: '2',
   });
@@ -85,18 +99,22 @@ test('sharing includes optional station and window parameters and restores the v
   await dialog.getByRole('button', { name: '关闭' }).click();
   await page.locator('#shareWithParams').uncheck();
   await page.locator('#qrBtn').click();
-  await expect(shareText).toHaveText(new URL('#s2s', directory).href);
+  await expect(shareText).toHaveText(new URL('#cost', directory).href);
   await dialog.getByRole('button', { name: '关闭' }).click();
   await page.locator('#shareWithParams').check();
 
   await page.goto(shared.href);
+  await expect(page.locator('body')).toHaveAttribute('data-tab', 'cost');
+  await expect(page.locator('#panel-cost')).toBeVisible();
   await expect(page.locator('#fromSelPick button')).toHaveText('人民广场');
   await expect(page.locator('#toSelPick button')).toHaveText('迪士尼');
   await expect(page.locator('#ridesS2s')).toHaveCount(0);
   await expect(page.locator('#startDateLabelS2s')).toHaveText('2026-12-01');
   await expect(page.locator('#weekendTripsS2s')).toHaveValue('0');
+  await page.locator('.tab[data-tab="s2s"]').click();
   await expectPlan(page.locator('#routeResult'), routeCases.transfer, routeCases.transfer.plans[0]);
-  await page.locator('#compareFoldS2s > summary').click();
+  await page.locator('.tab[data-tab="cost"]').click();
+  await openCompare(page);
   const best = page.locator('#costTableS2s tr.best');
   await expect(best).toContainText('计次票 45 次');
   await expect(best.locator('td.cst')).toHaveText('¥ 210.0');
@@ -104,14 +122,25 @@ test('sharing includes optional station and window parameters and restores the v
 });
 
 test('票根成本区顺序与三个折叠的初始状态', async ({ page }) => {
-  await page.goto('./');
+  await gotoCost(page);
   const order = await page.locator('#commuteCostS2s').evaluate(section =>
     Array.from(section.children).map(child => child.id || child.className));
   expect(order).toEqual([
-    'cost-head', 'paramsFoldS2s', 'buyAdviceS2s',
+    'cost-head', 'commuteWindowS2s', 'buyAdviceS2s',
     'sceneLineS2s', 'compareFoldS2s', 'rulesFoldS2s',
   ]);
-  await expect(page.locator('#paramsFoldS2s')).toHaveAttribute('open', '');
+  await expect(page.locator('#paramsFoldS2s')).toHaveCount(0);
+  await expect(page.locator('#commuteWindowS2s')).toBeVisible();
+  await expect(page.locator('#commuteWindowS2s .field')).toHaveCount(6);
+  await expect(page.locator('#commuteWindowS2s .field input')).toHaveCount(6);
+  const positions = await page.locator('#commuteWindowS2s').evaluate(body => {
+    const children = Array.from(body.children);
+    return {
+      band: children.findIndex(child => child.id === 'calBandS2s'),
+      makeup: children.findIndex(child => child.querySelector('#makeupModeS2s') !== null),
+    };
+  });
+  expect(positions.band, '色带紧跟在调休日字段之后').toBe(positions.makeup + 1);
   await expect(page.locator('#compareFoldS2s')).not.toHaveAttribute('open', '');
   await expect(page.locator('#rulesFoldS2s')).not.toHaveAttribute('open', '');
 
@@ -199,7 +228,7 @@ test('route map identifies the interchange and reveals intermediate stops on dem
 // —— 窗口语义 e2e（§7.3 用例 1–14）——
 
 test('默认窗口表：30 格色带、22/8/0 分桶、45 次卡最低', async ({ page }) => {
-  await page.goto('./');
+  await gotoCost(page);
   await expect(page.locator('#windowDaysTextS2s')).toHaveText('上班 22 天 · 周末 8 天 · 放假 0 天');
   await expect(page.locator('#sceneLineS2s')).toHaveText('2026-12-01 起 · 工作日通勤 44 程 · 非工作日 0 程');
   await expect(page.locator('#calBandS2s i')).toHaveCount(30);
@@ -207,7 +236,7 @@ test('默认窗口表：30 格色带、22/8/0 分桶、45 次卡最低', async (
   await expect(page.locator('#tripAdviceS2s'))
     .toHaveText('（5 次以内，45 次卡最省；6 次及以上，60 次卡最省）');
   await expect(page.locator('#calToastS2s')).toBeHidden();
-  await page.locator('#compareFoldS2s > summary').click();
+  await openCompare(page);
   const best = page.locator('#costTableS2s tr.best');
   await expect(best).toContainText('计次票 45 次');
   await expect(best.locator('td.cst')).toHaveText('¥ 210.0');
@@ -215,7 +244,7 @@ test('默认窗口表：30 格色带、22/8/0 分桶、45 次卡最低', async (
 });
 
 test('非工作日出行次数切到 8：60 程由 60 次卡最低，档位建议不变且色带不变', async ({ page }) => {
-  await page.goto('./');
+  await gotoCost(page);
   const advice = '（5 次以内，45 次卡最省；6 次及以上，60 次卡最省）';
   await expect(page.locator('#tripAdviceS2s')).toHaveText(advice);
   const bandBefore = await page.locator('#calBandS2s').innerHTML();
@@ -233,7 +262,7 @@ test('非工作日出行次数切到 8：60 程由 60 次卡最低，档位建�
 });
 
 test('次数输入框越界 99 被 clamp 到窗口上限并有 toast', async ({ page }) => {
-  await page.goto('./');
+  await gotoCost(page);
   await setWeekendTrips(page, 99);
   await expect(page.locator('#weekendTripsS2s')).toHaveValue('8');
   await expect(page.locator('#calToastS2s')).toBeVisible();
@@ -242,24 +271,24 @@ test('次数输入框越界 99 被 clamp 到窗口上限并有 toast', async ({ 
 });
 
 test('跨月分桶：2026-02-01 不买卡 ¥172.2 而不是整窗单桶 ¥171.0', async ({ page }) => {
-  await page.goto('./?s=2026-02-01&k=0&pw=6&pn=6&mk=0&sat=0&v=2#s2s');
+  await gotoCost(page, '?s=2026-02-01&k=0&pw=6&pn=6&mk=0&sat=0&v=2');
   const gray = page.locator('#costTableS2s tr').filter({ hasText: '不买卡' });
   await expect(gray.locator('td.cst')).toHaveText('¥ 172.2');
   await expect(gray.locator('td.cst')).not.toHaveText('¥ 171.0');
 });
 
 test('起始日越界拦截与最晚合法日 2027-12-02', async ({ page }) => {
-  await page.goto('./?s=2027-12-03&k=0&pw=6&pn=6&mk=0&sat=0&v=2#s2s');
+  await gotoCost(page, '?s=2027-12-03&k=0&pw=6&pn=6&mk=0&sat=0&v=2');
   await expect(page.locator('#startDateLabelS2s')).toHaveText('2026-12-01');
   await expect(page.locator('#calToastS2s')).toBeVisible();
   await expect(page.locator('#calToastS2s')).toContainText('越界');
-  await page.goto('./?s=2027-12-02&k=0&pw=6&pn=6&mk=0&sat=0&v=2#s2s');
+  await gotoCost(page, '?s=2027-12-02&k=0&pw=6&pn=6&mk=0&sat=0&v=2');
   await expect(page.locator('#startDateLabelS2s')).toHaveText('2027-12-02');
   await expect(page.locator('#calToastS2s')).toBeHidden();
 });
 
 test('日历键盘：右键焦点 +1 天，Escape 关闭并把焦点还给按钮', async ({ page }) => {
-  await page.goto('./');
+  await gotoCost(page);
   await page.locator('#startDateBtnS2s').click();
   await expect(page.locator('#startDatePopS2s')).toBeVisible();
   await expect(page.locator('#startDateBtnS2s')).toHaveAttribute('aria-expanded', 'true');
@@ -272,8 +301,8 @@ test('日历键盘：右键焦点 +1 天，Escape 关闭并把焦点还给按钮
 });
 
 test('分享往返：窗口参数集合与恢复后的日期/次数/票价/开关', async ({ page }) => {
-  await page.goto('./');
-  await selectDisneyPreset(page);
+  await gotoCost(page);
+  await selectPresetOnCost(page);
   await page.locator('#startDateS2s').evaluate(input => {
     (input as HTMLInputElement).value = '2026-02-01';
     input.dispatchEvent(new Event('change', { bubbles: true }));
@@ -287,7 +316,7 @@ test('分享往返：窗口参数集合与恢复后的日期/次数/票价/开�
   await page.locator('#qrBtn').click();
   const dialog = page.getByRole('dialog', { name: '二维码分享' });
   const shared = new URL(await dialog.locator('.qr-url').innerText());
-  expect(shared.hash).toBe('#s2s');
+  expect(shared.hash).toBe('#cost');
   expect(Object.fromEntries(shared.searchParams)).toEqual({
     from: '人民广场', to: '迪士尼', s: '2026-02-01', k: '6', pw: '7', pn: '6', mk: '1', sat: '1', v: '2',
   });
@@ -295,6 +324,7 @@ test('分享往返：窗口参数集合与恢复后的日期/次数/票价/开�
   await dialog.getByRole('button', { name: '关闭' }).click();
 
   await page.goto(shared.href);
+  await expect(page.locator('body')).toHaveAttribute('data-tab', 'cost');
   await expect(page.locator('#startDateLabelS2s')).toHaveText('2026-02-01');
   await expect(page.locator('#weekendTripsS2s')).toHaveValue('6');
   await expect(page.locator('#workdayFareS2s')).toHaveValue('7');
@@ -303,11 +333,11 @@ test('分享往返：窗口参数集合与恢复后的日期/次数/票价/开�
 });
 
 test('v 校验：v=1 或缺 v 时忽略窗口参数并提示版本不受支持', async ({ page }) => {
-  await page.goto('./?s=2026-02-01&v=1#s2s');
+  await gotoCost(page, '?s=2026-02-01&v=1');
   await expect(page.locator('#startDateLabelS2s')).toHaveText('2026-12-01');
   await expect(page.locator('#calToastS2s')).toBeVisible();
   await expect(page.locator('#calToastS2s')).toContainText('版本不受支持');
-  await page.goto('./?s=2026-02-01#s2s');
+  await gotoCost(page, '?s=2026-02-01');
   await expect(page.locator('#startDateLabelS2s')).toHaveText('2026-12-01');
   await expect(page.locator('#calToastS2s')).toContainText('版本不受支持');
 });
@@ -315,14 +345,14 @@ test('v 校验：v=1 或缺 v 时忽略窗口参数并提示版本不受支持',
 test('旧 rides 参数无 v 也提示，且次数仍由窗口推导', async ({ page }) => {
   const from = encodeURIComponent('人民广场');
   const to = encodeURIComponent('徐家汇');
-  await page.goto(`./?from=${from}&to=${to}&rides=52#s2s`);
+  await gotoCost(page, `?from=${from}&to=${to}&rides=52`);
   await expect(page.locator('#ridesS2s')).toHaveCount(0);
   await expect(page.locator('#sceneLineS2s')).toContainText('工作日通勤 44 程');
   await expect(page.locator('#calToastS2s')).toContainText('rides=52 已不再支持');
 });
 
 test('票根摘要联动：默认 45 卡 210.0，次数 3 时 240.0 且缺 5 程', async ({ page }) => {
-  await page.goto('./');
+  await gotoCost(page);
   await expect(page.locator('#buyPlanS2s')).toHaveText('计次票 45 次');
   await expect(page.locator('.stub-cur')).toHaveText('¥');
   await expect(page.locator('#buyCostS2s')).toHaveText('210.0');
@@ -336,7 +366,7 @@ test('票根摘要联动：默认 45 卡 210.0，次数 3 时 240.0 且缺 5 程
 });
 
 test('用户可见文案无字母 k，次数 label 严格匹配', async ({ page }) => {
-  await page.goto('./');
+  await gotoCost(page);
   const all = await page.locator('#commuteWindowS2s, #buyAdviceS2s, #costTableS2s')
     .evaluateAll(elements => elements.map(element => (element as HTMLElement).innerText).join('\n'));
   expect(all).not.toMatch(/[kK]/);
@@ -344,7 +374,7 @@ test('用户可见文案无字母 k，次数 label 严格匹配', async ({ page 
 });
 
 test('纯窗口链接无 from/to：生效且不切 tab、不报错', async ({ page }) => {
-  await page.goto('./?s=2026-02-01&v=2#s2s');
+  await gotoCost(page, '?s=2026-02-01&v=2');
   await expect(page.locator('#startDateLabelS2s')).toHaveText('2026-02-01');
   await expect(page.locator('#windowDaysTextS2s')).toHaveText('上班 15 天 · 周末 6 天 · 放假 9 天');
   await expect(page.locator('#sceneLineS2s')).toContainText('工作日通勤 30 程');
@@ -355,7 +385,7 @@ test('纯窗口链接无 from/to：生效且不切 tab、不报错', async ({ pa
 
 test('窄屏票价输入分两行、档位提示可见且无采用按钮与 ¥6 后缀', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('./');
+  await gotoCost(page);
   const workday = await page.locator('#workdayFareS2s').boundingBox();
   const weekend = await page.locator('#weekendFareS2s').boundingBox();
   expect(workday).not.toBeNull();
@@ -375,7 +405,7 @@ test('窄屏票价输入分两行、档位提示可见且无采用按钮与 ¥6 
 });
 
 test('起始日 info 气泡：hover 显示、移开和 Escape 隐藏并同步 aria-expanded', async ({ page }) => {
-  await page.goto('./');
+  await gotoCost(page);
   const info = page.locator('#startDateInfoS2s');
   const tip = page.locator('#startDateTipS2s');
   const text = '计次票自激活日起 30 个自然日有效，购买后须在 7 个自然日内手动激活。';
@@ -398,33 +428,74 @@ test('起始日 info 气泡：hover 显示、移开和 Escape 隐藏并同步 ar
   await expect(info).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('三个折叠互不联动，方案对比表五列表头逐字正确', async ({ page }) => {
-  await page.goto('./');
-  const params = page.locator('#paramsFoldS2s');
+test('两个折叠互不联动，方案对比表五列表头逐字正确', async ({ page }) => {
+  await gotoCost(page);
   const compare = page.locator('#compareFoldS2s');
   const rules = page.locator('#rulesFoldS2s');
-  await expect(params).toHaveAttribute('open', '');
   await expect(compare).not.toHaveAttribute('open', '');
   await expect(rules).not.toHaveAttribute('open', '');
+  await expect(page.locator('#commuteWindowS2s')).toBeVisible();
 
   await compare.locator('summary').click();
   await expect(compare).toHaveAttribute('open', '');
-  await expect(params).toHaveAttribute('open', '');
   await expect(rules).not.toHaveAttribute('open', '');
+  await expect(page.locator('#commuteWindowS2s')).toBeVisible();
   await expect(page.locator('#costTableS2s thead th'))
     .toHaveText(['方案', '单价', '月成本', '均次', '对比最低']);
 
   await rules.locator('summary').click();
   await expect(rules).toHaveAttribute('open', '');
-  await expect(params).toHaveAttribute('open', '');
   await expect(compare).toHaveAttribute('open', '');
+  await expect(page.locator('#commuteWindowS2s')).toBeVisible();
+});
+
+test('首列底色回归：best 行用 --red-bg，普通行首列与第二列同色', async ({ page }) => {
+  await gotoCost(page);
+  await openCompare(page);
+  const colors = await page.evaluate(() => {
+    const effective = (element: HTMLElement) => {
+      for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+        const background = getComputedStyle(node).backgroundColor;
+        if (background !== 'rgba(0, 0, 0, 0)' && background !== 'transparent') return background;
+      }
+      return 'rgba(0, 0, 0, 0)';
+    };
+    const bestFirst = document.querySelector('#costTableS2s tr.best td:first-child') as HTMLElement;
+    const normalFirst = document.querySelector('#costTableS2s tbody tr:not(.best) td:first-child') as HTMLElement;
+    const normalSecond = document.querySelector('#costTableS2s tbody tr:not(.best) td:nth-child(2)') as HTMLElement;
+    const probe = document.createElement('div');
+    probe.style.backgroundColor = 'var(--red-bg)';
+    document.body.appendChild(probe);
+    const redBg = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return {
+      bestFirst: effective(bestFirst),
+      normalFirst: effective(normalFirst),
+      normalSecond: effective(normalSecond),
+      redBg,
+    };
+  });
+  expect(colors.bestFirst, 'best 行首列使用 --red-bg').toBe(colors.redBg);
+  expect(colors.normalFirst, '普通行首列与第二列视觉底色一致').toBe(colors.normalSecond);
+});
+
+test('第 5 个 tab：月度通勤成本估算，切换后可见且分享参数可见', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('.tab')).toHaveCount(5);
+  await expect(page.locator('.tab[data-tab="cost"]')).toHaveText('月度通勤成本估算');
+  await expect(page.locator('#panel-s2s #commuteCostS2s')).toHaveCount(0);
+  await page.locator('.tab[data-tab="cost"]').click();
+  await expect(page.locator('body')).toHaveAttribute('data-tab', 'cost');
+  await expect(page.locator('#panel-cost')).toBeVisible();
+  await expect(page).toHaveURL(/#cost$/);
+  await expect(page.locator('.share-opt')).toBeVisible();
 });
 
 test.describe('移动端起始日 info 气泡', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
   test('tap 开合且页面无横向溢出', async ({ page }) => {
-    await page.goto('./');
+    await gotoCost(page);
     const info = page.locator('#startDateInfoS2s');
     const tip = page.locator('#startDateTipS2s');
     await expect(tip).toBeHidden();
