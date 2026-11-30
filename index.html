@@ -195,15 +195,16 @@
             <span class="win-kval" id="kValS2s">非工作日出行 0 次 · 往返 0 程</span>
           </div>
           <div class="win-fare-row">
-            <label for="workdayFareS2s">上班单程票价</label>
-            <input type="number" id="workdayFareS2s" min="3" max="15" step="1" value="6">
-            <span class="win-yen" id="pwValS2s">¥6</span>
-            <label for="weekendFareS2s">非工作日单程票价</label>
-            <input type="number" id="weekendFareS2s" min="3" max="15" step="1" value="6">
-            <span class="win-yen" id="pnValS2s">¥6</span>
-            <button type="button" class="win-adopt" id="adoptRefS2s" hidden>采用参考价</button>
+            <div class="win-fare-item">
+              <label for="workdayFareS2s">上班单程票价</label>
+              <input type="number" id="workdayFareS2s" min="3" max="15" step="1" value="6">
+            </div>
+            <div class="win-fare-item">
+              <label for="weekendFareS2s">非工作日单程票价</label>
+              <input type="number" id="weekendFareS2s" min="3" max="15" step="1" value="6">
+            </div>
           </div>
-          <p class="win-ref" id="refRowS2s" hidden><span id="refTextS2s"></span><span class="win-warn" id="refWarnS2s" hidden></span></p>
+          <p class="win-ref" id="refRowS2s" hidden><span id="refTextS2s"></span></p>
           <div class="win-band" id="calBandS2s" role="img" aria-label="30 天窗口色带：上班 22 天 · 周末 8 天 · 放假 0 天"></div>
           <div class="win-sum" id="windowSummaryS2s">
             <div class="sum-days" id="windowDaysS2s">上班 22 天 · 周末 8 天 · 放假 0 天</div>
@@ -222,11 +223,6 @@
           </div>
         </div>
         <div id="costTableS2s"></div>
-        <details class="kt-details" id="kTableS2s">
-          <summary id="kTableSummaryS2s">前后两次对比：非工作日出行 0–2 次</summary>
-          <div class="kt-wrap" id="kTableBodyS2s"></div>
-          <p class="kt-foot">「与最低差」以全部非工作日出行次数（{from}–{to} 次）中最低的顺序口径成本 ¥{yuan(globalMinJiao)}（{bestN} 次）为基准。</p>
-        </details>
         <div class="hint">本表只有新方案（2026-12 生效）与计次票，不含老方案与听证方案；不买卡按自然月累计满 90 元后 9 折，计次票与 9 折互斥。计次票为 30 天内固定次数（35/45/60/90 次），自激活日起 30 个自然日有效。听证方案只影响上方路线票价卡，不影响下方成本表。</div>
       </div>
     </section>

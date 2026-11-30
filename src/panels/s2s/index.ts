@@ -9,7 +9,6 @@ import {
   buildTrips,
   buildWindow,
   checkWindow,
-  clampFare,
   clampWeekendTrips,
   comparePasses,
   ridesForWindow,
@@ -27,15 +26,7 @@ import { createEndpoint } from './picker';
 import { renderJourney, wireJourney } from './journey';
 import { renderMapBox, wireMap, fitMapLabels } from './map';
 import { estimateResult, priceCards } from './result';
-import {
-  buildDecisionRows,
-  renderBand,
-  renderBuyAdvice,
-  renderDecisionTable,
-  renderSummary,
-  renderWindowCostTable,
-  type WindowTableInput,
-} from './window-view.ts';
+import { renderBand, renderBuyAdvice, renderSummary, renderWindowCostTable, type WindowTableInput } from './window-view.ts';
 
 export interface WindowState {
   s: string;
@@ -70,19 +61,14 @@ export function initStations(): Stations {
   const tripValue = byId('kValS2s');
   const workdayFare = byId<HTMLInputElement>('workdayFareS2s');
   const weekendFare = byId<HTMLInputElement>('weekendFareS2s');
-  const workdayValue = byId('pwValS2s');
-  const weekendValue = byId('pnValS2s');
-  const adoptRef = byId<HTMLButtonElement>('adoptRefS2s');
   const refRow = byId('refRowS2s');
   const refText = byId('refTextS2s');
-  const refWarn = byId('refWarnS2s');
   const band = byId('calBandS2s');
   const daysEl = byId('windowDaysS2s');
   const tripsEl = byId('windowTripsS2s');
   const toast = byId('calToastS2s');
   const buyCard = byId('buyAdviceS2s');
   const costTable = byId('costTableS2s');
-  const decisionBody = byId('kTableBodyS2s');
   const result = byId('routeResult');
 
   const state: WindowState = {
@@ -122,28 +108,13 @@ export function initStations(): Stations {
   function renderRefRow(): void {
     if (lastKm === null) {
       refRow.hidden = true;
-      adoptRef.hidden = true;
       return;
     }
     const raw = fareFinal(lastKm);
-    refRow.hidden = false;
-    adoptRef.hidden = false;
     refText.textContent = lastKm >= 126
       ? '参考票价按 ¥15 估算（126 公里以上无法用 3–15 元表达）'
       : `按当前乘距估算的单程票价 ¥${raw}`;
-    if (raw > FARE_MAX) {
-      adoptRef.disabled = true;
-      adoptRef.setAttribute('aria-disabled', 'true');
-      adoptRef.title = `当前乘距对应票价 ¥${raw}，超出本工具支持范围（3–15）；仍按你设定的 ¥${state.pw} 计算`;
-      refWarn.hidden = false;
-      refWarn.textContent = adoptRef.title;
-    } else {
-      adoptRef.disabled = false;
-      adoptRef.removeAttribute('aria-disabled');
-      adoptRef.title = `按参考价 ¥${raw} 设置上班单程票价`;
-      refWarn.hidden = true;
-      refWarn.textContent = '';
-    }
+    refRow.hidden = false;
   }
 
   function rebuild(): void {
@@ -174,14 +145,11 @@ export function initStations(): Stations {
     tripValue.textContent = `非工作日出行 ${nonWorkTrips} 次 · 往返 ${2 * nonWorkTrips} 程`;
     workdayFare.value = String(state.pw);
     weekendFare.value = String(state.pn);
-    workdayValue.textContent = `¥${state.pw}`;
-    weekendValue.textContent = `¥${state.pn}`;
 
     renderBand(band, summary, new Set(summary.nonWorkDates.slice(0, nonWorkTrips)));
     renderSummary(daysEl, tripsEl, summary, nonWorkTrips, rides);
     renderWindowCostTable(costTable, input);
     renderBuyAdvice(buyCard, input);
-    renderDecisionTable(decisionBody, buildDecisionRows(summary, tripOptions, PASSES));
     renderRefRow();
   }
 
@@ -193,13 +161,6 @@ export function initStations(): Stations {
   makeupMode.addEventListener('change', () => { state.mk = makeupMode.checked; rebuild(); });
   workdayFare.addEventListener('change', () => { state.pw = normalizeFare(Number(workdayFare.value)); rebuild(); });
   weekendFare.addEventListener('change', () => { state.pn = normalizeFare(Number(weekendFare.value)); rebuild(); });
-  adoptRef.addEventListener('click', () => {
-    if (lastKm === null) return;
-    const raw = fareFinal(lastKm);
-    if (raw > FARE_MAX) return;
-    state.pw = clampFare(raw);
-    rebuild();
-  });
 
   async function renderRoute() {
     const token = ++requestId;
