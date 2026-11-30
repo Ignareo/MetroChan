@@ -160,26 +160,42 @@
       </div>
     </section>
 
-    <section>
-      <h2>月度通勤成本估算 <span class="tag">按此站对</span></h2>
-      <div class="costbox">
-        <div class="win-block" id="commuteWindowS2s">
-          <div class="win-head">
-            <span class="win-k">时间窗口</span>
-            <label class="win-lbl" for="startDateS2s">激活起始日</label>
-            <button type="button" class="win-date" id="startDateBtnS2s"
-                    aria-haspopup="dialog" aria-expanded="false" aria-label="选择激活起始日，当前 2026-12-01">
-              <span id="startDateLabelS2s">2026-12-01</span>
-            </button>
-            <span class="win-info-wrap">
-              <button type="button" class="win-info" id="startDateInfoS2s"
-                      aria-label="计次票有效期说明" aria-expanded="false" aria-describedby="startDateTipS2s">i</button>
-              <span class="win-tip" id="startDateTipS2s" role="tooltip" hidden>计次票自激活日起 30 个自然日有效，购买后须在 7 个自然日内手动激活。</span>
+    <section class="cost-section" id="commuteCostS2s">
+      <header class="cost-head">
+        <h2>月度通勤成本估算</h2>
+        <span class="cost-scope">按此站对</span>
+      </header>
+
+      <details class="cost-fold" id="paramsFoldS2s" open>
+        <summary>
+          <svg class="cost-chev" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="fold-title">调整通勤参数</span>
+          <span class="fold-hint">改日期 / 票价 / 班次</span>
+        </summary>
+        <div class="fold-body" id="commuteWindowS2s">
+          <div class="field">
+            <label for="startDateS2s">激活起始日</label>
+            <span class="field-ctrl">
+              <button type="button" class="win-date" id="startDateBtnS2s"
+                      aria-haspopup="dialog" aria-expanded="false" aria-label="选择激活起始日，当前 2026-12-01">
+                <span id="startDateLabelS2s">2026-12-01</span>
+              </button>
+              <span class="win-info-wrap">
+                <button type="button" class="win-info" id="startDateInfoS2s"
+                        aria-label="计次票有效期说明" aria-expanded="false" aria-describedby="startDateTipS2s">i</button>
+                <span class="win-tip" id="startDateTipS2s" role="tooltip" hidden>计次票自激活日起 30 个自然日有效，购买后须在 7 个自然日内手动激活。</span>
+              </span>
+              <input type="date" id="startDateS2s" class="sr-only" value="2026-12-01"
+                     min="2026-01-01" max="2027-12-02" tabindex="-1" aria-hidden="true">
             </span>
-            <input type="date" id="startDateS2s" class="sr-only" value="2026-12-01"
-                   min="2026-01-01" max="2027-12-02" tabindex="-1" aria-hidden="true">
           </div>
+          <div class="field"><label for="saturdayModeS2s">周六上班</label><input type="checkbox" id="saturdayModeS2s"></div>
+          <div class="field"><label for="makeupModeS2s">调休日</label><input type="checkbox" id="makeupModeS2s"></div>
+          <div class="field"><label for="workdayFareS2s">上班单程票价</label><input type="number" id="workdayFareS2s" min="3" max="15" step="1" value="6"></div>
+          <div class="field"><label for="weekendFareS2s">非工作日单程票价</label><input type="number" id="weekendFareS2s" min="3" max="15" step="1" value="6"></div>
+          <div class="field"><label for="weekendTripsS2s">非工作日出行次数</label><span class="field-ctrl"><input type="number" id="weekendTripsS2s" min="0" max="8" step="1" value="0" inputmode="numeric" class="win-num"><span class="win-kunit">次</span></span></div>
           <div class="win-band" id="calBandS2s" role="img" aria-label="30 天窗口色带：上班 22 天 · 周末 8 天 · 放假 0 天"></div>
+          <div class="band-legend" id="windowDaysS2s"><span class="legend-dot" aria-hidden="true"></span><span id="windowDaysTextS2s">上班 22 天 · 周末 8 天 · 放假 0 天</span></div>
           <div class="win-pop" id="startDatePopS2s" role="dialog" aria-label="选择激活起始日" hidden>
             <div class="win-pop-head">
               <button type="button" class="win-nav" data-nav="-1" aria-label="上一月">‹</button>
@@ -190,46 +206,45 @@
             <div class="win-grid" id="startDateGridS2s" role="grid"></div>
             <p class="win-pop-note">30 天窗口须完整落在 2026–2027（最晚 2027-12-02）</p>
           </div>
-          <div class="win-toggles">
-            <label class="toggle"><input type="checkbox" id="saturdayModeS2s"> 周六是否上班</label>
-            <label class="toggle"><input type="checkbox" id="makeupModeS2s"> 是否调休</label>
-          </div>
-          <div class="win-fare-row">
-            <div class="win-fare-item">
-              <label for="workdayFareS2s">上班单程票价</label>
-              <input type="number" id="workdayFareS2s" min="3" max="15" step="1" value="6">
-            </div>
-            <div class="win-fare-item">
-              <label for="weekendFareS2s">非工作日单程票价</label>
-              <input type="number" id="weekendFareS2s" min="3" max="15" step="1" value="6">
-            </div>
-          </div>
-          <div class="win-k-row">
-            <label for="weekendTripsS2s">非工作日出行次数</label>
-            <input type="number" id="weekendTripsS2s" min="0" max="8" step="1" value="0" inputmode="numeric" class="win-num">
-            <span class="win-kunit">次</span>
-            <span class="win-advice" id="tripAdviceS2s">（5 次以内，45 次卡最省；6 次及以上，60 次卡最省）</span>
-          </div>
-          <p class="win-ref" id="refRowS2s" hidden><span id="refTextS2s"></span></p>
-          <div class="win-sum" id="windowSummaryS2s">
-            <div class="sum-days" id="windowDaysS2s">上班 22 天 · 周末 8 天 · 放假 0 天</div>
-            <div class="sum-trips" id="windowTripsS2s">工作日通勤 44 程 + 非工作日往返 0 程 = 总计乘车 44 程</div>
-          </div>
           <div class="cal-toast" id="calToastS2s" role="status" aria-live="polite" hidden></div>
+          <div class="advice-bar" id="tripAdviceS2s">5 次以内，45 次卡最省；6 次及以上，60 次卡最省</div>
         </div>
-        <div class="buy-card" id="buyAdviceS2s" aria-live="polite">
-          <div class="bc-head" id="buyTripsS2s">非工作日出行 0 次 · 往返 0 程</div>
-          <div class="bc-grid">
-            <div class="bc-cell bc-plan"><span class="bc-k">最优方案</span><span class="bc-v" id="buyPlanS2s">计次票 45 次</span></div>
-            <div class="bc-cell bc-cost"><span class="bc-k">预计花费</span><span class="bc-v" id="buyCostS2s">¥210.0</span></div>
-            <div class="bc-cell bc-avg"><span class="bc-k">均次</span><span class="bc-v" id="buyAvgS2s">¥4.8</span></div>
-            <div class="bc-cell bc-cover"><span class="bc-k">覆盖·剩余</span><span class="bc-v" id="buyCoverS2s">已覆盖 44 / 45 程 · 规划剩余 1 次</span></div>
-            <div class="bc-cell bc-expire"><span class="bc-k">到期日</span><span class="bc-v" id="buyExpireS2s">2026-12-30</span></div>
-          </div>
+      </details>
+
+      <section class="stub" id="buyAdviceS2s" aria-label="最优方案" aria-live="polite">
+        <div class="stub-main">
+          <span class="stub-kind">最优方案</span>
+          <div class="stub-name" id="buyPlanS2s">计次票 45 次</div>
+          <div class="stub-price"><span class="stub-cur">¥</span><span id="buyCostS2s">210.0</span><span class="stub-per">/月</span></div>
+          <div class="stub-metrics" id="buyMetricsS2s">44 程/月 · 均次 ¥4.8 · 已覆盖 44 / 45 程 · 规划剩余 1 次</div>
         </div>
-        <div id="costTableS2s"></div>
-        <div class="hint">本表只有新方案（2026-12 生效）与计次票，不含老方案与听证方案；不买卡按自然月累计满 90 元后 9 折，计次票与 9 折互斥。计次票为 30 天内固定次数（35/45/60/90 次），自激活日起 30 个自然日有效。听证方案只影响上方路线票价卡，不影响下方成本表。</div>
-      </div>
+        <div class="stub-tear" aria-hidden="true"></div>
+        <div class="stub-tail"><div class="stub-save" id="buySaveS2s">比不买卡省 <b>¥36.6</b></div></div>
+      </section>
+
+      <p class="scene-line" id="sceneLineS2s">2026-12-01 起 · 工作日通勤 44 程 · 非工作日 0 程</p>
+
+      <details class="cost-fold" id="compareFoldS2s">
+        <summary>
+          <svg class="cost-chev" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="fold-title">看 5 种方案对比</span>
+          <span class="fold-hint">为什么是这张票</span>
+        </summary>
+        <div class="fold-body"><div id="costTableS2s"></div></div>
+      </details>
+
+      <details class="cost-fold" id="rulesFoldS2s">
+        <summary>
+          <svg class="cost-chev" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="fold-title">计算口径与规则</span>
+          <span class="fold-hint">展开才出现</span>
+        </summary>
+        <div class="fold-body">
+          <p class="rule-txt">本表只比新方案（2026-12 生效）与计次票，<b>不含老方案与听证方案</b>。不买卡按自然月累计满 90 元后 9 折，计次票与 9 折互斥。</p>
+          <p class="rule-txt">计次票为 30 天内固定次数（35 / 45 / 60 / 90 次），自激活日起 30 个自然日有效，到期日不另行提醒。</p>
+          <p class="rule-txt">听证方案只影响上方路线票价卡，不影响本表。档位建议是全程先验结论，不随当前出行次数变化。</p>
+        </div>
+      </details>
     </section>
   </div>
 

@@ -47,15 +47,8 @@ function daysText(summary: WindowSummary): string {
   return `上班 ${summary.workdays} 天 · 周末 ${summary.weekendDays} 天 · 放假 ${summary.holidays} 天`;
 }
 
-export function renderSummary(
-  daysEl: Element,
-  tripsEl: Element,
-  summary: WindowSummary,
-  weekendTrips: number,
-  rides: number,
-): void {
+export function renderSummary(daysEl: Element, summary: WindowSummary): void {
   daysEl.textContent = daysText(summary);
-  tripsEl.textContent = `工作日通勤 ${summary.r0} 程 + 非工作日往返 ${2 * weekendTrips} 程 = 总计乘车 ${rides} 程`;
 }
 
 export function renderWindowCostTable(container: Element, input: WindowTableInput): string {
@@ -83,15 +76,20 @@ export function renderWindowCostTable(container: Element, input: WindowTableInpu
 
 export function renderBuyAdvice(container: Element, input: WindowTableInput): void {
   const advice = input.advice;
-  const trips = `非工作日出行 ${advice.weekendTrips} 次 · 往返 ${2 * advice.weekendTrips} 程`;
-  container.innerHTML = '<div class="bc-head" id="buyTripsS2s">' + trips + '</div>'
-    + '<div class="bc-grid">'
-    + `<div class="bc-cell bc-plan"><span class="bc-k">最优方案</span><span class="bc-v" id="buyPlanS2s">${advice.label}</span></div>`
-    + `<div class="bc-cell bc-cost"><span class="bc-k">预计花费</span><span class="bc-v" id="buyCostS2s">¥${yuan(advice.costJiao)}</span></div>`
-    + `<div class="bc-cell bc-avg"><span class="bc-k">均次</span><span class="bc-v" id="buyAvgS2s">¥${advice.avgYuan.toFixed(1)}</span></div>`
-    + `<div class="bc-cell bc-cover"><span class="bc-k">覆盖·剩余</span><span class="bc-v" id="buyCoverS2s">${advice.coverText}</span></div>`
-    + `<div class="bc-cell bc-expire"><span class="bc-k">到期日</span><span class="bc-v" id="buyExpireS2s">${input.expiresOn}</span></div>`
-    + '</div>';
+  const metrics = `${input.rides} 程/月 · 均次 ¥${advice.avgYuan.toFixed(1)} · ${advice.coverText}`;
+  const gray = input.comparison.rows.find(row => row.key === 'gray');
+  const saving = gray ? gray.seqJiao - advice.costJiao : 0;
+  const saveText = advice.row.key === 'gray' || saving <= 0
+    ? '不买卡最省，无需购卡'
+    : `比不买卡省 <b>¥${yuan(saving)}</b>`;
+  container.innerHTML = '<div class="stub-main">'
+    + '<span class="stub-kind">最优方案</span>'
+    + `<div class="stub-name" id="buyPlanS2s">${advice.label}</div>`
+    + `<div class="stub-price"><span class="stub-cur">¥</span><span id="buyCostS2s">${yuan(advice.costJiao)}</span><span class="stub-per">/月</span></div>`
+    + `<div class="stub-metrics" id="buyMetricsS2s">${metrics}</div>`
+    + '</div>'
+    + '<div class="stub-tear" aria-hidden="true"></div>'
+    + `<div class="stub-tail"><div class="stub-save" id="buySaveS2s">${saveText}</div></div>`;
 }
 
 // ——— 全程最省档位提示（先验结论，不随当前输入值变化）———

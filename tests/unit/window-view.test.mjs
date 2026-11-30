@@ -63,20 +63,29 @@ test('色带 30 格、周末格计数、标题与无障碍文案（不随出行�
   assert.equal(yuan(2100), '210.0');
 });
 
-test('摘要卡六个字段按窗口程数给出', () => {
+test('票根 Hero：方案、价格、指标与节省额按窗口程数给出', () => {
   const { input } = setup();
   const container = { innerHTML: '' };
   renderBuyAdvice(container, input);
   assert.equal(container.innerHTML, [
-    '<div class="bc-head" id="buyTripsS2s">非工作日出行 0 次 · 往返 0 程</div>',
-    '<div class="bc-grid">',
-    '<div class="bc-cell bc-plan"><span class="bc-k">最优方案</span><span class="bc-v" id="buyPlanS2s">计次票 45 次</span></div>',
-    '<div class="bc-cell bc-cost"><span class="bc-k">预计花费</span><span class="bc-v" id="buyCostS2s">¥210.0</span></div>',
-    '<div class="bc-cell bc-avg"><span class="bc-k">均次</span><span class="bc-v" id="buyAvgS2s">¥4.8</span></div>',
-    '<div class="bc-cell bc-cover"><span class="bc-k">覆盖·剩余</span><span class="bc-v" id="buyCoverS2s">已覆盖 44 / 45 程 · 规划剩余 1 次</span></div>',
-    '<div class="bc-cell bc-expire"><span class="bc-k">到期日</span><span class="bc-v" id="buyExpireS2s">2026-12-30</span></div>',
+    '<div class="stub-main">',
+    '<span class="stub-kind">最优方案</span>',
+    '<div class="stub-name" id="buyPlanS2s">计次票 45 次</div>',
+    '<div class="stub-price"><span class="stub-cur">¥</span><span id="buyCostS2s">210.0</span><span class="stub-per">/月</span></div>',
+    '<div class="stub-metrics" id="buyMetricsS2s">44 程/月 · 均次 ¥4.8 · 已覆盖 44 / 45 程 · 规划剩余 1 次</div>',
     '</div>',
+    '<div class="stub-tear" aria-hidden="true"></div>',
+    '<div class="stub-tail"><div class="stub-save" id="buySaveS2s">比不买卡省 <b>¥36.6</b></div></div>',
   ].join(''));
+});
+
+test('票根 Hero：不买卡最优时不出现负数节省', () => {
+  const { input } = setup('2026-12-01', 0, { pw: 30, pn: 30 });
+  const container = { innerHTML: '' };
+  renderBuyAdvice(container, input);
+  assert.ok(container.innerHTML.includes('id="buyPlanS2s">不买卡（单程票 + 满额 9 折）</div>'));
+  assert.ok(container.innerHTML.includes('id="buySaveS2s">不买卡最省，无需购卡</div>'));
+  assert.doesNotMatch(container.innerHTML, /−¥|-\d/);
 });
 
 function syntheticSummary(workdays, nonWorkDays) {

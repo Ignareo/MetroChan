@@ -14,7 +14,6 @@ import {
   ridesForWindow,
   summarizeWindow,
 } from '../../core/commute-window.ts';
-import { fareFinal } from '../../core/fares.ts';
 import { onHearingChange } from '../../core/hearing';
 import { graph, dijkstra, parseOfficialPath } from '../../core/route';
 import { officialPair, loadGeometry } from '../../data/packed-assets';
@@ -69,11 +68,9 @@ export function initStations(): Stations {
   const tripAdviceEl = byId('tripAdviceS2s');
   const workdayFare = byId<HTMLInputElement>('workdayFareS2s');
   const weekendFare = byId<HTMLInputElement>('weekendFareS2s');
-  const refRow = byId('refRowS2s');
-  const refText = byId('refTextS2s');
   const band = byId('calBandS2s');
-  const daysEl = byId('windowDaysS2s');
-  const tripsEl = byId('windowTripsS2s');
+  const daysEl = byId('windowDaysTextS2s');
+  const sceneEl = byId('sceneLineS2s');
   const toast = byId('calToastS2s');
   const buyCard = byId('buyAdviceS2s');
   const costTable = byId('costTableS2s');
@@ -87,7 +84,6 @@ export function initStations(): Stations {
     mk: false,
     sat: false,
   };
-  let lastKm: number | null = null;
   let requestId = 0;
 
   const picker = createDatePicker(startDateBtn, startDatePop, startDateInput, {
@@ -151,18 +147,6 @@ export function initStations(): Stations {
     rebuild();
   }
 
-  function renderRefRow(): void {
-    if (lastKm === null) {
-      refRow.hidden = true;
-      return;
-    }
-    const raw = fareFinal(lastKm);
-    refText.textContent = lastKm >= 126
-      ? '参考票价按 ¥15 估算（126 公里以上无法用 3–15 元表达）'
-      : `按当前乘距估算的单程票价 ¥${raw}`;
-    refRow.hidden = false;
-  }
-
   function rebuild(): void {
     const summary = summarizeWindow(buildWindow(state.s), { saturdayWork: state.sat, makeup: state.mk });
     const nonWorkTrips = clampWeekendTrips(state.k, summary);
@@ -192,10 +176,10 @@ export function initStations(): Stations {
     weekendFare.value = String(state.pn);
 
     renderBand(band, summary);
-    renderSummary(daysEl, tripsEl, summary, nonWorkTrips, rides);
+    renderSummary(daysEl, summary);
+    sceneEl.textContent = `${state.s} 起 · 工作日通勤 ${summary.r0} 程 · 非工作日 ${2 * nonWorkTrips} 程`;
     renderWindowCostTable(costTable, input);
     renderBuyAdvice(buyCard, input);
-    renderRefRow();
   }
 
   function onTripsInput(): void {
@@ -228,12 +212,10 @@ export function initStations(): Stations {
     const route = graph[start] && graph[end] && start !== end ? dijkstra(start) : null;
     if (!route || !(end in route.dist)) {
       result.innerHTML = `<div class="no-route">${start === end ? '起点和终点相同。' : '无法计算该站对间的路径。'}</div>`;
-      lastKm = null;
       rebuild();
       return;
     }
     const km = route.dist[end] / 1000;
-    lastKm = km;
     const [lookup, geometry] = await Promise.all([officialPair(start, end), loadGeometry()]);
     if (token !== requestId) return;
 
