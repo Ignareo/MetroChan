@@ -119,13 +119,28 @@ test('the QR code and copied trip link share the canonical website, never the lo
   const pair = routeCases.branch;
   await selectPair(page, pair);
   await expect(page.locator('#routeResult .jny-name')).toHaveText([pair.from, pair.to]);
-  await page.getByRole('button', { name: '52 次 · 26 天往返' }).click();
+  await page.locator('#weekendTripsS2s').evaluate(slider => {
+    const input = slider as HTMLInputElement;
+    input.value = '6';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(page.locator('#weekendTripsS2s')).toHaveValue('6');
   await page.getByRole('button', { name: '二维码', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: '二维码分享' });
   const shared = new URL(await dialog.locator('.qr-url').innerText());
   expect(shared.origin + shared.pathname).toBe('https://metrochan.miaotony.xyz/');
   expect(shared.hash).toBe('#s2s');
-  expect(Object.fromEntries(shared.searchParams)).toEqual({ from: pair.from, to: pair.to, rides: '52' });
+  expect(Object.fromEntries(shared.searchParams)).toEqual({
+    from: pair.from,
+    to: pair.to,
+    s: await page.locator('#startDateS2s').inputValue(),
+    k: await page.locator('#weekendTripsS2s').inputValue(),
+    pw: await page.locator('#workdayFareS2s').inputValue(),
+    pn: await page.locator('#weekendFareS2s').inputValue(),
+    mk: await page.locator('#makeupModeS2s').isChecked() ? '1' : '0',
+    sat: await page.locator('#saturdayModeS2s').isChecked() ? '1' : '0',
+    v: '2',
+  });
   const encoder = qrcode(0, 'M');
   encoder.addData(shared.href);
   encoder.make();

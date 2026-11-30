@@ -26,8 +26,17 @@ for (const preview of ['file', 'blob', 'attachment'] as const) {
     await expect(dialog).toBeVisible();
     const link = dialog.getByRole('link');
     const trip = new URL(canonical);
-    trip.search = new URLSearchParams({ from: await page.locator('#fromSelPick button').innerText(),
-      to: await page.locator('#toSelPick button').innerText(), rides: await page.locator('#ridesS2s').inputValue() }).toString();
+    trip.search = new URLSearchParams({
+      from: await page.locator('#fromSelPick button').innerText(),
+      to: await page.locator('#toSelPick button').innerText(),
+      s: await page.locator('#startDateS2s').inputValue(),
+      k: await page.locator('#weekendTripsS2s').inputValue(),
+      pw: await page.locator('#workdayFareS2s').inputValue(),
+      pn: await page.locator('#weekendFareS2s').inputValue(),
+      mk: await page.locator('#makeupModeS2s').isChecked() ? '1' : '0',
+      sat: await page.locator('#saturdayModeS2s').isChecked() ? '1' : '0',
+      v: '2',
+    }).toString();
     trip.hash = 's2s';
     await expect(link).toHaveAttribute('href', trip.href);
     await dialog.getByRole('checkbox').uncheck();
