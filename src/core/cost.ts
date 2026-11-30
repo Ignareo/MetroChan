@@ -14,8 +14,8 @@ export interface CostComparison {
   readonly best: CostRow;
 }
 
-const DISCOUNT_THRESHOLDS: Record<FareKey, number> = { cur: 70, final: 90, p1: 100, p2: 100 };
-const PASSES: readonly RidePass[] = [
+export const DISCOUNT_THRESHOLDS: Record<FareKey, number> = { cur: 70, final: 90, p1: 100, p2: 100 };
+export const PASSES: readonly RidePass[] = [
   { rides: 35, price: 190 }, { rides: 45, price: 210 }, { rides: 60, price: 270 }, { rides: 90, price: 390 },
 ];
 
