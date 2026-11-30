@@ -109,7 +109,7 @@ function syntheticSummary(workdays, nonWorkDays) {
 test('全程最省档位提示：默认窗口两段', () => {
   const { summary, tripOptions } = setup();
   assert.equal(tripAdvice(summary, tripOptions, PASSES),
-    '（5 次以内，45 次卡最省；6 次及以上，60 次卡最省）');
+    '非工作日出行 5 次以内，45 次卡最省；6 次及以上，60 次卡最省');
   assert.deepEqual(tripSegments(summary, tripOptions, PASSES), [
     { key: 'pass45', from: 0, to: 5 },
     { key: 'pass60', from: 6, to: 8 },
@@ -119,13 +119,13 @@ test('全程最省档位提示：默认窗口两段', () => {
 test('全程最省档位提示：无非工作日单点', () => {
   const summary = syntheticSummary(22, 0);
   const opts = { workdayJiao: 60, nonWorkdayJiao: 60, weekendTrips: 0 };
-  assert.equal(tripAdvice(summary, opts, PASSES), '（0 次，45 次卡最省）');
+  assert.equal(tripAdvice(summary, opts, PASSES), '非工作日出行 0 次，45 次卡最省');
 });
 
 test('全程最省档位提示：单段覆盖整个窗口', () => {
   const { summary } = setup();
   const opts = { workdayJiao: 30, nonWorkdayJiao: 30, weekendTrips: 0 };
-  assert.equal(tripAdvice(summary, opts, PASSES), '（8 次以内，不买卡最省）');
+  assert.equal(tripAdvice(summary, opts, PASSES), '非工作日出行 8 次以内，不买卡最省');
 });
 
 test('全程最省档位提示：合成窗口出现中间段', () => {
@@ -137,5 +137,12 @@ test('全程最省档位提示：合成窗口出现中间段', () => {
     { key: 'pass45', from: 8, to: 8 },
   ]);
   assert.equal(tripAdvice(summary, opts, PASSES),
-    '（1 次以内，不买卡最省；2–7 次，35 次卡最省；8 次，45 次卡最省）');
+    '非工作日出行 1 次以内，不买卡最省；2–7 次，35 次卡最省；8 次，45 次卡最省');
+});
+
+test('全程最省档位提示：跨月窗口四段', () => {
+  const summary = summarizeWindow(buildWindow('2026-02-01'), { saturdayWork: false, makeup: false });
+  const opts = { workdayJiao: 60, nonWorkdayJiao: 60, weekendTrips: 0 };
+  assert.equal(tripAdvice(summary, opts, PASSES),
+    '非工作日出行 1 次以内，不买卡最省；2–4 次，35 次卡最省；5–12 次，45 次卡最省；13 次及以上，60 次卡最省');
 });

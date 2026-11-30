@@ -1,9 +1,6 @@
 /* 月度通勤成本区：票根版面，仅使用 theme.css 的 token，暗色可用 */
 
 .cost-section{max-width:640px;margin:0 auto}
-.cost-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
-.cost-head h2{font-size:16px;margin:0}
-.cost-scope{font-size:12px;color:var(--muted);white-space:nowrap}
 
 .cost-fold{border-bottom:1px solid var(--border)}
 .cost-fold:first-of-type{border-top:1px solid var(--border)}
@@ -13,7 +10,6 @@
 .cost-chev{flex:none;width:16px;height:16px;color:var(--red);transition:transform .18s ease}
 .cost-fold[open] .cost-chev{transform:rotate(90deg)}
 .fold-title{font-size:14px;font-weight:600}
-.fold-hint{margin-left:auto;font-size:12px;color:var(--muted);text-align:right}
 .fold-body{position:relative;padding:0 2px 16px 26px}
 @media (prefers-reduced-motion:reduce){.cost-chev{transition:none}}
 

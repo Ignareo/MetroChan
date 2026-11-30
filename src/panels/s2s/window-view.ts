@@ -159,5 +159,5 @@ export function tripAdvice(
           : `${segment.from}–${segment.to} 次`;
     return `${range}，${PLAN_LABELS[segment.key] ?? segment.key}最省`;
   });
-  return `（${parts.join('；')}）`;
+  return `非工作日出行 ${parts.join('；')}`;
 }
