@@ -360,3 +360,61 @@ test('窄屏票价输入分两行、参考价行可见且无采用按钮与 ¥6 
   await expect(page.locator('#workdayFareS2s')).toHaveValue('6');
   await expect(page.locator('#weekendFareS2s')).toHaveValue('6');
 });
+
+test('起始日 info 气泡：hover 显示、移开和 Escape 隐藏并同步 aria-expanded', async ({ page }) => {
+  await page.goto('./');
+  const info = page.locator('#startDateInfoS2s');
+  const tip = page.locator('#startDateTipS2s');
+  const text = '计次票自激活日起 30 个自然日有效，购买后须在 7 个自然日内手动激活。';
+  await expect(info).toHaveAttribute('aria-expanded', 'false');
+  await expect(tip).toBeHidden();
+
+  await info.hover();
+  await expect(tip).toBeVisible();
+  await expect(tip).toHaveText(text);
+  await expect(info).toHaveAttribute('aria-expanded', 'true');
+
+  await page.locator('#calBandS2s').hover();
+  await expect(tip).toBeHidden();
+  await expect(info).toHaveAttribute('aria-expanded', 'false');
+
+  await info.hover();
+  await expect(tip).toBeVisible();
+  await info.press('Escape');
+  await expect(tip).toBeHidden();
+  await expect(info).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('窗口块 DOM 顺序：head → 色带 → 开关 → 票价 → 次数 → 参考价 → 摘要', async ({ page }) => {
+  await page.goto('./');
+  const order = await page.locator('#commuteWindowS2s').evaluate(box =>
+    Array.from(box.children)
+      .filter(element => !element.classList.contains('win-pop') && !element.classList.contains('cal-toast'))
+      .map(element => element.id || element.className));
+  expect(order).toEqual([
+    'win-head', 'calBandS2s', 'win-toggles', 'win-fare-row',
+    'win-k-row', 'refRowS2s', 'windowSummaryS2s',
+  ]);
+});
+
+test.describe('移动端起始日 info 气泡', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('tap 开合且页面无横向溢出', async ({ page }) => {
+    await page.goto('./');
+    const info = page.locator('#startDateInfoS2s');
+    const tip = page.locator('#startDateTipS2s');
+    await expect(tip).toBeHidden();
+    await info.tap();
+    await expect(tip).toBeVisible();
+    await expect(info).toHaveAttribute('aria-expanded', 'true');
+    await info.tap();
+    await expect(tip).toBeHidden();
+    await expect(info).toHaveAttribute('aria-expanded', 'false');
+    const width = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      inner: window.innerWidth,
+    }));
+    expect(width.scroll, '390px 视口无横向溢出').toBeLessThanOrEqual(width.inner);
+  });
+});
