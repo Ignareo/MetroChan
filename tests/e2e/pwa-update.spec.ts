@@ -3,11 +3,10 @@ import { startRollout, checkForUpdate } from '../fixtures/pwa-rollout';
 import { expect, test as base } from './fixtures';
 
 async function setWeekendTrips(page: Page, count: number) {
-  await page.locator('#weekendTripsS2s').evaluate((slider, value) => {
-    const input = slider as HTMLInputElement;
-    input.value = String(value);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, count);
+  // 次数输入框在「计次票对比」栏目：走真实可见路径 fill()，再切回站到站。
+  await page.getByRole('button', { name: '计次票对比', exact: true }).click();
+  await page.locator('#weekendTripsS2s').fill(String(count));
+  await page.getByRole('button', { name: '站到站', exact: true }).click();
 }
 
 const test = base.extend<{ rollout: Awaited<ReturnType<typeof startRollout>> }>({
@@ -72,7 +71,7 @@ test('reviewing a deferred update preserves the current trip through an offline 
   expect(await checkForUpdate(page)).toBe('installed');
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('人民广场 → 迪士尼');
-  await expect(dialog).toContainText(/非工作日出行|窗口/);
+  await expect(dialog).toContainText('2026-12-01 起 · 非工作日 6 次');
   await dialog.getByRole('button', { name: '稍后' }).click();
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect(dialog).toBeHidden();
@@ -80,7 +79,7 @@ test('reviewing a deferred update preserves the current trip through an offline 
   await setWeekendTrips(page, 8);
   await expect(page.locator('#weekendTripsS2s')).toHaveValue('8');
   await page.getByRole('button', { name: '查看可用更新' }).click();
-  await expect(dialog).toContainText(/非工作日出行|窗口/);
+  await expect(dialog).toContainText('2026-12-01 起 · 非工作日 8 次');
   await context.setOffline(true);
   await dialog.getByRole('button', { name: '立即更新' }).click();
   await expect(page.locator('meta[name="metrochan-build"]')).toHaveAttribute('content', version);

@@ -5,6 +5,8 @@ import {
   DEFAULT_WORKDAY_JIAO,
   FARE_MAX,
   FARE_MIN,
+  WINDOW_MAX_START,
+  WINDOW_MIN_START,
   advisePurchase,
   buildTrips,
   buildWindow,
@@ -86,9 +88,13 @@ export function initStations(): Stations {
   };
   let requestId = 0;
 
+  // 日期域常量单一来源：先把 core 常量写回原生 input，再交给日期选择器。
+  startDateInput.min = WINDOW_MIN_START;
+  startDateInput.max = WINDOW_MAX_START;
+  startDateInput.value = state.s;
   const picker = createDatePicker(startDateBtn, startDatePop, startDateInput, {
-    min: startDateInput.min,
-    max: startDateInput.max,
+    min: WINDOW_MIN_START,
+    max: WINDOW_MAX_START,
     value: state.s,
     onSelect: iso => applyStart(iso),
     onReject: () => showToast(toast, OUT_OF_RANGE),
@@ -121,7 +127,12 @@ export function initStations(): Stations {
     pointerPress = false;
   });
   infoBtn.addEventListener('keydown', event => {
-    if (event.key === 'Enter' || event.key === ' ') pressedHidden = false;
+    if (event.key === 'Enter' || event.key === ' ') {
+      // 阻止浏览器补发合成 click，键盘开合走这一条唯一路径。
+      event.preventDefault();
+      if (infoTip.hidden) showInfo(); else hideInfo();
+      return;
+    }
     if (event.key === 'Escape') {
       hideInfo();
       infoBtn.blur();
@@ -163,7 +174,6 @@ export function initStations(): Stations {
       nonWorkdayJiao,
       comparison,
       advice,
-      expiresOn: advice.expiresOn,
     };
 
     picker.setValue(state.s);

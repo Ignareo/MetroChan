@@ -30,7 +30,7 @@ function setup(start = '2026-12-01', n = 0, opts = {}) {
   const advice = advisePurchase(comparison, summary, tripsN, start);
   return {
     summary, tripsN, rides, trips, tripOptions, comparison, advice,
-    input: { rides, workdayJiao: pw, nonWorkdayJiao: pn, comparison, advice, expiresOn: advice.expiresOn },
+    input: { rides, workdayJiao: pw, nonWorkdayJiao: pn, comparison, advice },
   };
 }
 

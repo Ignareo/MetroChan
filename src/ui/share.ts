@@ -105,7 +105,10 @@ export function initShare(stations: Stations): void {
     const messages: string[] = [];
     const version = query.get('v');
     const supported = version === '2';
-    if (!supported) messages.push('版本不受支持，已忽略窗口设置');
+    // 只有链接确实带了窗口键、且版本不是 v=2 时才算「版本不受支持」；
+    // 仅 from/to/rides 的旧链接只提示 rides 弃用，不误报版本问题。
+    const windowKeys = ['s', 'k', 'pw', 'pn', 'mk', 'sat'] as const;
+    if (!supported && windowKeys.some(key => query.has(key))) messages.push('版本不受支持，已忽略窗口设置');
 
     const patch: Partial<WindowState> = {};
     if (supported) {

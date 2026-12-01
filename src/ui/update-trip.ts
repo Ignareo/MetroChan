@@ -53,7 +53,7 @@ export function updateTrip(stations: Stations) {
         case 's2s':
         case 'cost': {
           const window = stations.getWindow();
-          return [from + ' → ' + to, `非工作日出行 ${window.k} 次`];
+          return [from + ' → ' + to, `${window.s} 起 · 非工作日 ${window.k} 次`];
         }
         case 'dist': return ['按乘距 · ' + input('kmNum').value + ' 公里', `${input('rides').value} 次/月`];
         case 'cities': return ['城市对比', `${input('cityKmNum').value} 公里`];

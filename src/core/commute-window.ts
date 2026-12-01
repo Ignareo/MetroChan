@@ -141,13 +141,6 @@ export function checkWindow(start: string, len = WINDOW_LEN): boolean {
   return start >= WINDOW_MIN_START && isIsoDate(end) && end <= WINDOW_MAX_END;
 }
 
-export function clampWindowStart(start: string): string {
-  if (!isIsoDate(start)) return DEFAULT_START;
-  if (start < WINDOW_MIN_START) return WINDOW_MIN_START;
-  if (start > WINDOW_MAX_START) return WINDOW_MAX_START;
-  return start;
-}
-
 // ——— 窗口与判定 ———
 
 export function buildWindow(start: string, len = WINDOW_LEN): WindowDay[] {

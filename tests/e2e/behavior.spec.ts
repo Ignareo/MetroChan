@@ -351,6 +351,7 @@ test('旧 rides 参数无 v 也提示，且次数仍由窗口推导', async ({ p
   await expect(page.locator('#ridesS2s')).toHaveCount(0);
   await expect(page.locator('#sceneLineS2s')).toContainText('工作日通勤 44 程');
   await expect(page.locator('#calToastS2s')).toContainText('rides=52 已不再支持');
+  await expect(page.locator('#calToastS2s')).not.toContainText('版本不受支持');
 });
 
 test('票根摘要联动：默认 45 卡 210.0，次数 3 时 240.0 且缺 5 程', async ({ page }) => {
@@ -426,6 +427,26 @@ test('起始日 info 气泡：hover 显示、移开和 Escape 隐藏并同步 ar
   await info.hover();
   await expect(tip).toBeVisible();
   await info.press('Escape');
+  await expect(tip).toBeHidden();
+  await expect(info).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('起始日 info 气泡：Enter / Space 可反复开合', async ({ page }) => {
+  await gotoCost(page);
+  const info = page.locator('#startDateInfoS2s');
+  const tip = page.locator('#startDateTipS2s');
+  await info.focus();
+  await expect(tip).toBeVisible();
+
+  await info.press('Enter');
+  await expect(tip).toBeHidden();
+  await expect(info).toHaveAttribute('aria-expanded', 'false');
+
+  await info.press('Enter');
+  await expect(tip).toBeVisible();
+  await expect(info).toHaveAttribute('aria-expanded', 'true');
+
+  await info.press(' ');
   await expect(tip).toBeHidden();
   await expect(info).toHaveAttribute('aria-expanded', 'false');
 });

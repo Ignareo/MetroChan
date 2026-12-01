@@ -22,7 +22,6 @@ export interface WindowTableInput {
   readonly nonWorkdayJiao: number;
   readonly comparison: PassComparison;
   readonly advice: PurchaseAdvice;
-  readonly expiresOn: string;
 }
 
 export function segClassOf(kind: 'D' | 'Wk' | 'H'): string {
